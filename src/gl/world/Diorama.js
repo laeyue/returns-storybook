@@ -18,6 +18,7 @@ import paperLantern from '../../assets/models/paper_lantern.glb';
 import christmasTree from '../../assets/models/christmas_tree.glb';
 import portraitFrame from '../../assets/models/portrait_frame.glb';
 import dormFurniture from '../../assets/models/dorm_desk_bed.glb';
+import wallDecor from '../../assets/models/wall_decor.glb';
 import windowCasing from '../../assets/models/window_casing.glb';
 
 const WARM_LIGHT = new THREE.Color('#ffc078');
@@ -25,9 +26,11 @@ const COLD_LIGHT = new THREE.Color('#648ace');
 const SAGE_LIGHT = new THREE.Color('#a7c4a0');
 const DENIED = new THREE.Color('#d77757');
 const KEEP_POSITIONS = [
-  [-1.73, 1.65, -0.73], [1.72, 1.90, -0.84], [-1.62, 2.12, -1.10],
-  [1.66, 1.40, -0.22], [-1.83, 1.22, -0.19],
+  [-1.30, 2.28, -0.19], [1.65, 2.28, -0.78], [-0.54, 2.42, -0.70],
+  [1.12, 2.39, 0.06], [-0.42, 2.31, 0.31],
 ];
+const STAGE_X = 0.94;
+const STAGE_Z = -1.42;
 const TAU = Math.PI * 2;
 
 export function createDiorama(scene, envUniforms, touchField, options = {}) {
@@ -184,23 +187,23 @@ export function createDiorama(scene, envUniforms, touchField, options = {}) {
     }
     mesh(room, geometry, plank, (i - 4) * 0.466, 0.048, -0.565);
   }
-  shadow(-0.79, 0.065, -0.72, 2.9, 2.65);
-  shadow(1, 0.066, 0.08, 2.5, 2.4);
-  box(room, mutedPlaid, -0.63, 0.071, 0.42, 2.06, 0.019, 1.12, 0.009);
+  shadow(-1.15, 0.065, -1.10, 2.14, 2.03);
+  shadow(0.90, 0.066, -1.45, 2.18, 1.25);
+  box(room, mutedPlaid, -0.18, 0.071, 0.34, 2.06, 0.019, 1.12, 0.009);
   for (let i = 0; i < 9; i++) {
-    box(room, seam, -1.54 + i * 0.228, 0.077, 0.42, 0.019, 0.012, 1.11, 0.004);
+    box(room, seam, -1.09 + i * 0.228, 0.077, 0.34, 0.019, 0.012, 1.11, 0.004);
   }
   const furniture = mount(room, dormFurniture, {
     desk_top: timber, desk_legs: darkWood, desk_drawer_box: darkWood, desk_drawer_tray: timber,
-    desk_handle: bronze, bed_frame: darkWood, bed_mattress: mattress, bed_quilt: quilt, bed_pillow: pillow,
+    desk_handle: bronze, bed_frame: darkWood, bed_mattress: mattress, bed_quilt: quilt, bed_pillow: pillow, nightstand: darkWood,
   });
   mount(room, chairModel, {
     chair_wood: darkWood, sweater: paint('#89978a', { ...fabric, uvRepeat: [2.4, 1.5] }),
-  }, [1.56, 0.061, 0.54], -0.52);
+  }, [0.34, 0.061, -0.56], 2.68);
   mount(room, deskProps, {
     carton_body: paint('#ddba89', kraft), carton_interior: paint('#694632', kraft),
     chopsticks: timber, desk_mug: paint('#7e9886', { ...stoneware, glazeStrength: 0.42 }),
-  }, [0.98, 0.72, -0.44], -0.22);
+  }, [1.66, 0.72, -1.45], -1.5);
 
   const pane = paint('#b5c0e2', {
     map: textures.frostedGlass, bumpMap: textures.frostedGlassBump, bumpScale: 0.006,
@@ -210,6 +213,7 @@ export function createDiorama(scene, envUniforms, touchField, options = {}) {
   const window = makeGroup(room, 0, 0, -2.14);
   mount(window, windowCasing, {
     wall_back: paint('#9f908f', { ...plaster, uvRepeat: [2.4, 1.1] }),
+    wall_left: paint('#9a8b8c', { ...plaster, uvRepeat: [2.2, 1.1] }), wall_shelf: timber,
     window_frame: paint('#ddd0c4', { ...plaster, uvRepeat: [1.4, 0.8] }),
     window_sill: timber, curtain_rod: bronze,
   });
@@ -246,7 +250,7 @@ export function createDiorama(scene, envUniforms, touchField, options = {}) {
   const lampBulb = paint('#f4d6a9', { emissive: '#ffc078', emissiveIntensity: 1.35 });
   const lamp = mount(room, deskLamp, {
     lamp_base: bronze, lamp_stem: darkWood, lamp_shade: lampGlow, lamp_bulb: lampBulb, lamp_chain: bronze,
-  }, [-0.36, 0.72, 0.14]);
+  }, [-0.47, 0.680, -1.71]);
   const lampAnchor = makeGroup(lamp.lamp_chain, 0.034, 0.198, 0.023);
 
   function display(color, intensity, declarations, emission) {
@@ -273,20 +277,101 @@ export function createDiorama(scene, envUniforms, touchField, options = {}) {
     return material;
   }
 
-  function mapDisplay(part, material, axis) {
+  function mapDisplay(part, material, axis, horizontal = 'x') {
     const bounds = new THREE.Box3();
-    // Sculta display primitives share mesh-local coordinates independently of the UV charts.
+    // The print and display coordinates are independent of the sculpt UV charts.
     for (const mesh of part.children) {
+      if (mesh.material !== material) continue;
       mesh.geometry.computeBoundingBox();
       bounds.union(mesh.geometry.boundingBox);
     }
-    material.uniforms.u_screenMin.value.set(bounds.min.x, bounds.min[axis]);
-    material.uniforms.u_screenSize.value.set(bounds.max.x - bounds.min.x, bounds.max[axis] - bounds.min[axis]);
+    material.uniforms.u_screenMin.value.set(bounds.min[horizontal], bounds.min[axis]);
+    material.uniforms.u_screenSize.value.set(bounds.max[horizontal] - bounds.min[horizontal],
+      bounds.max[axis] - bounds.min[axis]);
   }
 
-  const phoneX = -1.34, phoneZ = -0.63;
+  function print(artwork) {
+    const material = paint('#ffffff', { ...kraft, specStrength: 0.05, glazeStrength: 0 });
+    Object.assign(material.uniforms, {
+      u_screenMin: { value: new THREE.Vector2() },
+      u_screenSize: { value: new THREE.Vector2() },
+    });
+    material.vertexShader = 'varying vec2 v_printLocal;\n' +
+      material.vertexShader.replace('v_localY = position.y;', 'v_localY = position.y; v_printLocal = position.zy;');
+    material.fragmentShader = `
+      varying vec2 v_printLocal;
+      uniform vec2 u_screenMin, u_screenSize;
+      float edge(float distance) {
+        float width = max(fwidth(distance), 0.001);
+        return smoothstep(-width, width, distance);
+      }
+      ${material.fragmentShader.replace('vec3 albedo = paint.rgb;', `
+        vec2 p = (v_printLocal - u_screenMin) / u_screenSize;
+        vec3 cream = vec3(0.86, 0.73, 0.55);
+        ${artwork}
+        vec2 margin = min(p, 1.0 - p);
+        float ink = edge(min(margin.x - 0.063, margin.y - 0.055));
+        vec3 albedo = paint.rgb * mix(cream, art, ink);
+      `)}
+    `;
+    return material;
+  }
+
+  const twilight = print(`
+    vec3 art = mix(vec3(0.51, 0.29, 0.31), vec3(0.12, 0.12, 0.23), smoothstep(0.23, 0.86, p.y));
+    vec2 moon = (p - vec2(0.64, 0.72)) * vec2(0.66, 1.0);
+    float crescent = edge(0.076 - length(moon)) * edge(length(moon - vec2(-0.038, 0.025)) - 0.069);
+    art = mix(art, cream, crescent);
+    float archX = (p.x - 0.38) / 0.22;
+    float arch = 0.30 + 0.20 * sqrt(max(0.0, 1.0 - archX * archX));
+    art = mix(art, vec3(0.31, 0.23, 0.34), edge(arch - p.y) * edge(0.22 - abs(p.x - 0.38)));
+    art = mix(art, vec3(0.71, 0.50, 0.38), edge(0.302 + 0.035 * sin(p.x * 5.1) - p.y));
+    art = mix(art, vec3(0.22, 0.22, 0.31), edge(0.22 + 0.06 * sin(p.x * 6.0 + 0.9) - p.y));
+  `);
+  const landscape = print(`
+    vec3 art = mix(vec3(0.74, 0.43, 0.32), vec3(0.55, 0.28, 0.23), p.y);
+    vec2 sun = (p - vec2(0.31, 0.69)) * vec2(1.6, 1.0);
+    art = mix(art, cream, edge(0.12 - length(sun)));
+    art = mix(art, vec3(0.50, 0.55, 0.45), edge(0.51 + 0.09 * sin(p.x * 7.0 + 0.5) - p.y));
+    art = mix(art, vec3(0.32, 0.45, 0.40), edge(0.35 + 0.10 * sin(p.x * 6.3 + 2.7) - p.y));
+    art = mix(art, vec3(0.19, 0.33, 0.31), edge(0.21 + 0.10 * sin(p.x * 5.9 - 0.6) - p.y));
+  `);
+  const miniPrint = print(`
+    vec3 art = cream;
+    float stripe = edge(0.04 - abs(p.y - 0.24)) + edge(0.022 - abs(p.y - 0.35));
+    art = mix(art, vec3(0.34, 0.47, 0.38), stripe * edge(0.35 - abs(p.x - 0.5)));
+    vec2 disc = (p - vec2(0.51, 0.64)) * vec2(0.85, 1.0);
+    art = mix(art, vec3(0.67, 0.36, 0.27), edge(0.19 - length(disc)));
+  `);
+  const creamPaper = paint('#e9d6b6', kraft);
+  const tape = paint('#ccad79', kraft);
+  const posterWood = paint('#73564a', wood);
+  const notes = {
+    'Ivory postcard': creamPaper, 'Brass pin': bronze,
+    'Sage memo': paint('#9fa783', kraft), 'Apricot sticky note': paint('#c79073', kraft),
+    'Dusty blue ticket': paint('#8794a4', kraft),
+  };
+  const shelfBooks = {
+    'Sage cover': paint('#829375', fabric), 'Cream pages': creamPaper,
+    'Terracotta cover': paint('#a86c58', fabric), 'Navy cover': paint('#505d74', fabric),
+  };
+  const soil = paint('#554035', kraft);
+  const leaves = paint('#6f8e68', needles);
+  const decor = mount(room, wallDecor, {
+    poster_tall_frame: posterWood, poster_wide_frame: posterWood, pinboard_frame: posterWood,
+    poster_tall_art: twilight, poster_wide_art: landscape,
+    mini_poster: (name) => ({ 'Warm mini poster': miniPrint, 'Masking tape': tape })[name],
+    pinboard_cork: paint('#b48863', kraft), pinboard_notes: (name) => notes[name],
+    shelf_books: (name) => shelfBooks[name], shelf_planter: paint('#d8cab6', stoneware),
+    shelf_foliage: (name) => name === 'Potting soil' ? soil : leaves,
+  });
+  mapDisplay(decor.poster_tall_art, twilight, 'y', 'z');
+  mapDisplay(decor.poster_wide_art, landscape, 'y', 'z');
+  mapDisplay(decor.mini_poster, miniPrint, 'y', 'z');
+
+  const phoneX = -1.36, phoneZ = -0.68;
   const phoneBaseY = surfaceY(furniture.bed_quilt, phoneX, phoneZ);
-  const phoneRotation = -0.24;
+  const phoneRotation = 0.34;
   const smartphone = makeGroup(room, phoneX, phoneBaseY, phoneZ);
   smartphone.rotation.y = phoneRotation;
   const phoneMode = { value: 0 };
@@ -345,7 +430,7 @@ export function createDiorama(scene, envUniforms, touchField, options = {}) {
   const laptop = mount(room, laptopModel, {
     laptop_base: laptopMetal, laptop_lid: laptopMetal, laptop_keys: laptopCharcoal,
     laptop_hinge: laptopCharcoal, laptop_screen: laptopScreen,
-  }, [-0.24, 0.72, -0.60], 0.34);
+  }, [0.20, 0.72, -1.56], 0.32);
   mapDisplay(laptop.laptop_screen, laptopScreen, 'y');
 
   const notebookPaper = paint('#ead9b7', kraft);
@@ -361,12 +446,12 @@ export function createDiorama(scene, envUniforms, touchField, options = {}) {
     book_pages: notebookPaper, notebook_cover: (name) => name === 'Notebook paper' ? notebookPaper : notebookSage,
     notebook_spiral: (name) => name === 'Marigold marker' ? marker : wire,
     pen_cup: paint('#d0b28e', stoneware), stationery_tools: (name) => stationery[name],
-  }, [0.98, 0.72, 0.10], -0.26);
+  }, [1.60, 0.72, -1.18], -0.28);
 
   mount(room, headphonesModel, {
     hp_headband: paint('#78869a', leather), hp_cups: paint('#bec0ba', stoneware),
     hp_yokes: wire, hp_cushions: paint('#4f5059', leather),
-  }, [0.25, 0.72, -0.66], -0.24);
+  }, [0.44, 0.72, -1.16], -0.35);
 
   const keepsakes = KEEP_POSITIONS.map(([x, y, z], index) => {
     const holder = makeGroup(group, x, y, z);
@@ -383,7 +468,7 @@ export function createDiorama(scene, envUniforms, touchField, options = {}) {
 
   const vignettes = {};
   function vignette(name, height = 0.72) {
-    const object = makeGroup(group, 0.24, height, 0);
+    const object = makeGroup(group, STAGE_X, height, STAGE_Z);
     const entry = { object, height, amount: 0, materials: [] };
     vignettes[name] = entry;
     return entry;
@@ -480,7 +565,7 @@ export function createDiorama(scene, envUniforms, touchField, options = {}) {
   });
   const voices = Array.from({ length: 4 }, (_, i) => {
     const mat = paint('#343d39', { emissive: SAGE_LIGHT, emissiveIntensity: 0, transparent: true });
-    const orb = bulb(group, mat, (i - 1.5) * 0.265, 1.28, 0.05, 0.052);
+    const orb = bulb(group, mat, STAGE_X + (i - 1.5) * 0.265, 1.28, STAGE_Z + 0.05, 0.052);
     const glow = paint('#232b26', { map: haloMap, emissive: SAGE_LIGHT, emissiveIntensity: 0, transparent: true });
     const veil = mesh(orb, new THREE.PlaneGeometry(0.28, 0.28), glow, 0, 0, 0);
     orb.visible = false;
@@ -502,8 +587,7 @@ export function createDiorama(scene, envUniforms, touchField, options = {}) {
     entry.object.visible = false;
   }
 
-  // Sculta tray center (0.94, -0.560) becomes (X, Z) = (0.94, 0.560) in glTF.
-  const drawerCenter = new THREE.Vector3(0.94, surfaceY(furniture.desk_drawer_tray, 0.94, 0.560), 0.560);
+  const drawerCenter = new THREE.Vector3(1.50, surfaceY(furniture.desk_drawer_tray, 1.50, -0.84), -0.84);
   const cameraProp = createCameraProp(envUniforms, textureLib, drawerCenter);
   group.add(cameraProp.group);
   const scratch = new THREE.Vector3();
@@ -562,8 +646,8 @@ export function createDiorama(scene, envUniforms, touchField, options = {}) {
       entry.object.visible = amount > 0.002;
       if (!entry.object.visible) continue;
       const floats = name === 'exchange1';
-      entry.object.position.set(0.24 + (name === active ? recoil * 0.028 * lite : 0),
-        entry.height - (1 - amount) * 0.061 + (floats ? Math.sin(local * 1.9) * 0.038 * lite : 0), 0);
+      entry.object.position.set(STAGE_X + (name === active ? recoil * 0.028 * lite : 0),
+        entry.height - (1 - amount) * 0.061 + (floats ? Math.sin(local * 1.9) * 0.038 * lite : 0), STAGE_Z);
       if (floats) entry.object.scale.setScalar(0.4 + 0.6 * amount);
       entry.object.rotation.y = Math.sin(local * 0.64) * 0.091 * lite;
       entry.object.rotation.z = name === active ? recoil * 0.036 * lite : 0;
@@ -617,7 +701,7 @@ export function createDiorama(scene, envUniforms, touchField, options = {}) {
       orb.visible = gain > 0.005;
       if (!orb.visible) return;
       orb.position.y = 1.24 + i % 2 * 0.105 + 0.061 * lite * Math.sin(local * 1.42 + i);
-      orb.position.x = 0.24 + (i - 1.5) * 0.27 + 0.033 * lite * Math.cos(local + i);
+      orb.position.x = STAGE_X + (i - 1.5) * 0.27 + 0.033 * lite * Math.cos(local + i);
       veil.rotation.y = 0.27;
       setOpacity(mat, gain);
       setOpacity(glow, gain * 0.74);
@@ -630,9 +714,7 @@ export function createDiorama(scene, envUniforms, touchField, options = {}) {
       keepsake.age += dt;
       const consumed = i < tradedCount;
       const dissolve = consumed ? smoothstep(0, 1.42, keepsake.age) : 0;
-      // The keepsake nearest the bed crosses the sightline to the desk in the phone close-ups.
-      const inPhoneForeground = i === KEEP_POSITIONS.length - 1 && (motif === 'ad' || motif === 'call');
-      const alpha = inPhoneForeground ? 0 : (1 - dissolve) * roomLight;
+      const alpha = (1 - dissolve) * roomLight;
       holder.visible = alpha > 0.006;
       if (!holder.visible) return;
       holder.position.set(x, y + Math.sin(local * 1.16 + i) * 0.056 * lite + dissolve * 0.64 * lite, z);

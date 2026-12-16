@@ -1,0 +1,109 @@
+# Returns dorm decorations. Sculta Z is room height and Sculta Y is minus room Z.
+units("m")
+
+def molding(depth,w,h,opening_w,opening_h,seat_x,y,z,label,finish) = box(depth,w,h,at=(-2.020+depth/2,y,z)) | bevel(all,0.0025)
+  | cut(box(0.080,opening_w,opening_h,at=(-2.010,y,z)))
+  | cut(box(seat_x+2.040,opening_w+0.006,opening_h+0.006,at=((seat_x-2.040)/2,y,z)))
+  | mat(label,color=finish,roughness=0.62)
+
+poster_tall_frame = molding(0.024,0.620,0.860,0.540,0.780,-2.004,-0.010,1.690,"Honey oak",(0.49,0.30,0.17))
+  | smooth(35) | unwrap(45, 0.01)
+poster_tall_art = box(0.010,0.544,0.784,at=(-2.009,-0.010,1.690))
+  | mat("Tall poster stock",color=(0.89,0.76,0.60),roughness=0.93)
+  | smooth(35) | unwrap(45, 0.01)
+
+poster_wide_frame = molding(0.024,0.680,0.500,0.600,0.420,-2.004,1.180,2.050,"Smoked oak",(0.44,0.28,0.18))
+  | smooth(35) | unwrap(45, 0.01)
+poster_wide_art = box(0.010,0.604,0.424,at=(-2.009,1.180,2.050))
+  | mat("Wide poster stock",color=(0.75,0.80,0.70),roughness=0.93)
+  | smooth(35) | unwrap(45, 0.01)
+
+pinboard_frame = molding(0.026,0.480,0.460,0.410,0.390,-2.002,-0.680,1.610,"Light oak",(0.58,0.39,0.24))
+  | smooth(35) | unwrap(45, 0.01)
+pinboard_cork = box(0.014,0.414,0.394,at=(-2.009,-0.680,1.610))
+  | mat("Natural cork",color=(0.62,0.42,0.25),roughness=0.98)
+  | smooth(35) | unwrap(45, 0.01)
+
+# Brass caps overlap the fronts of the cards, so every pinned card is closed.
+def pinned_card(w,h,angle,y,z,label,tint) = union([
+  box(0.0035,w,h) | bevel(all,0.0006) | move(-2.00025,0,0)
+    | mat(label,color=tint,roughness=0.91),
+  sphere(1,segs=12,rings=8) | scale(0.0032,0.0046,0.0046)
+    | move(-1.9972,-w*0.12,h*0.35) | mat("Brass pin",color=(0.75,0.55,0.25),metallic=0.61,roughness=0.36)
+  ]) | rot(angle,0,0) | move(0,y,z)
+
+pinboard_notes = union([
+  pinned_card(0.145,0.100,-9,-0.775,1.708,"Ivory postcard",(0.91,0.84,0.66)),
+  pinned_card(0.100,0.124,8,-0.583,1.708,"Sage memo",(0.68,0.76,0.58)),
+  pinned_card(0.093,0.087,6,-0.779,1.542,"Apricot sticky note",(0.91,0.62,0.39)),
+  pinned_card(0.150,0.096,-7,-0.601,1.530,"Dusty blue ticket",(0.58,0.72,0.78))
+  ]) | smooth(35) | unwrap(45, 0.01)
+
+def tape_tab(y,angle) = box(0.003,0.044,0.018) | bevel(all,0.001)
+  | rot(angle,0,0) | move(-2.0138,y,0.194)
+  | mat("Masking tape",color=(0.91,0.81,0.59),roughness=0.90)
+
+mini_poster = union([
+  box(0.006,0.300,0.420,at=(-2.017,0,0))
+    | mat("Warm mini poster",color=(0.81,0.51,0.35),roughness=0.92),
+  tape_tab(-0.124,37),
+  tape_tab(0.124,-33)
+  ]) | rot(-3,0,0) | move(0,1.770,1.670)
+  | smooth(35) | unwrap(45, 0.01)
+
+# Upright jackets are C sections in plan, open toward the wall at the fore edge.
+def pocket_book(depth,w,h,lean,y,label,tint) = union([
+  extrude2d([(-depth/2,-w/2),(depth/2,-w/2),(depth/2,w/2),(-depth/2,w/2),
+    (-depth/2,w/2-0.0026),(depth/2-0.0048,w/2-0.0026),
+    (depth/2-0.0048,-w/2+0.0026),(-depth/2,-w/2+0.0026)],0,h)
+    | bevel(all,0.0007) | mat(label,color=tint,roughness=0.77),
+  box(depth-0.006,w-0.0044,h-0.006,z0=0.003)
+    | bevel(all,0.0008) | move(-0.0014,0,0)
+    | mat("Cream pages",color=(0.91,0.85,0.69),roughness=0.96)
+  ]) | rot(lean,0,0) | align_z0(1.500) | move(-1.932,y,0)
+
+shelf_books = union([
+  pocket_book(0.108,0.036,0.174,0,1.390,"Sage cover",(0.43,0.53,0.38)),
+  pocket_book(0.101,0.032,0.151,0,1.350,"Terracotta cover",(0.70,0.36,0.24)),
+  pocket_book(0.116,0.039,0.189,0,1.309,"Navy cover",(0.22,0.31,0.40)),
+  pocket_book(0.104,0.033,0.164,-13,1.228,"Terracotta cover",(0.70,0.36,0.24))
+  ]) | smooth(35) | unwrap(45, 0.01)
+
+# A turned foot, a low throwing ridge and an inward-rolled glazed lip.
+shelf_planter = revolve([
+  (0,0),(0.024,0),(0.029,0.002),(0.031,0.005),(0.030,0.008),
+  (0.033,0.014),(0.037,0.021),(0.040,0.031),(0.042,0.044),
+  (0.042,0.047),(0.043,0.049),(0.043,0.052),(0.042,0.054),
+  (0.042,0.067),(0.043,0.074),(0.044,0.077),(0.044,0.079),
+  (0.042,0.082),(0.038,0.082),(0.036,0.079),(0.036,0.071),
+  (0.037,0.061),(0.037,0.049),(0.035,0.034),(0.031,0.021),
+  (0.025,0.013),(0,0.013)
+  ],segs=48) | move(-1.930,0.660,1.500)
+  | mat("Speckled oat ceramic",color=(0.77,0.68,0.54),roughness=0.38)
+  | smooth(35) | unwrap(45, 0.01)
+
+def rosette_leaf(angle,tilt,reach,height,length,width,label,tint) = loft([(0,[(0.001*cos(i*pi/6),0.001*sin(i*pi/6)) for i in range(12)]),
+    (length*0.35,[(width*0.76*cos(i*pi/6),width*0.38*sin(i*pi/6)) for i in range(12)]),
+    (length*0.67,[(width*cos(i*pi/6),width*0.44*sin(i*pi/6)) for i in range(12)]),
+    (length*0.91,[(width*0.45*cos(i*pi/6),width*0.25*sin(i*pi/6)) for i in range(12)]),
+    (length,[(0.0007*cos(i*pi/6),0.0007*sin(i*pi/6)) for i in range(12)])],segs=12)
+  | rot(0,0,90) | rot(0,tilt,0)
+  | move(reach,0,height) | rot(0,0,angle)
+  | mat(label,color=tint,roughness=0.58)
+
+def runner(angle) = union([
+  sweep([(0.0018*cos(i*pi/5),0.0018*sin(i*pi/5)) for i in range(10)],
+    [(0.027,0,0.066),(0.034,0,0.086),(0.049,0,0.087),(0.056,0,0.069),(0.060,0,0.051)],
+    scale_end=0.60) | mat("Trailing stem",color=(0.41,0.53,0.31),roughness=0.68),
+  rosette_leaf(-27,136,0,0,0.016,0.0048,"Trailing jade leaf",(0.48,0.62,0.36)) | move(0.055,0,0.071),
+  rosette_leaf(34,143,0,0,0.014,0.0045,"Trailing lime leaf",(0.54,0.65,0.39)) | move(0.0595,0,0.053)
+  ]) | rot(0,0,angle)
+
+_tmp_soil = revolve([(0,0.049),(0.031,0.049),(0.035,0.055),(0.034,0.065),(0.025,0.074),(0,0.075)],segs=40)
+  | mat("Potting soil",color=(0.29,0.21,0.15),roughness=0.98)
+_tmp_outer = [rosette_leaf(60*i+13,47,0.016,0.0715,0.041,0.0087,"Outer jade leaf",(0.39,0.55,0.36)) for i in range(6)]
+_tmp_middle = [rosette_leaf(72*i+43,41,0.009,0.070,0.036,0.0075,"Inner sage leaf",(0.48,0.63,0.42)) for i in range(5)]
+_tmp_heart = [rosette_leaf(120*i+17,15,0.004,0.071,0.030,0.0054,"New lime growth",(0.59,0.71,0.47)) for i in range(3)]
+shelf_foliage = _tmp_soil | add(_tmp_outer) | add(_tmp_middle) | add(_tmp_heart)
+  | add(runner(11)) | add(runner(-68)) | move(-1.930,0.660,1.500)
+  | smooth(35) | unwrap(45, 0.01)

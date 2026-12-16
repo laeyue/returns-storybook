@@ -4,7 +4,7 @@ import { buildGlbGroup } from './glb.js';
 import { clamp, damp, smoothstep } from '../../core/math.js';
 import { createStorybookMaterial } from '../shaders.js';
 
-export function createCameraProp(envUniforms, textureLib, rest) {
+export function createCameraProp(envUniforms, textureLib, rest, hero = new THREE.Vector3(0.72, 1.00, -0.84)) {
   const textures = textureLib?.textures ?? {};
   const resources = new Set();
   function material(color, options = {}) {
@@ -58,7 +58,6 @@ export function createCameraProp(envUniforms, textureLib, rest) {
   const lensHome = lens.position.z;
   const opticHome = optic.position.z;
 
-  const hero = new THREE.Vector3(0.28, 0.90, 0.34);
   let heroTarget = 0;
   let heroRatio = 0;
   let clickAge = Infinity;
@@ -81,8 +80,9 @@ export function createCameraProp(envUniforms, textureLib, rest) {
     led.userData.uniforms.u_emissiveIntensity.value = firstAttempt && clickAge < 0.18 ? 3.2 : 0;
     const pointerX = reducedMotion ? 0 : pointer?.nx ?? 0;
     const pointerY = reducedMotion ? 0 : pointer?.ny ?? 0;
-    group.position.lerpVectors(rest, hero, ratio);
-    group.position.y += 0.15 * Math.sin(Math.PI * ratio);
+    // Raise the camera above the drawer rim before moving across it.
+    group.position.lerpVectors(rest, hero, smoothstep(0.16, 1, ratio));
+    group.position.y = rest.y + (hero.y - rest.y) * ratio + 0.15 * Math.sin(Math.PI * ratio);
     group.scale.setScalar(1 + 0.32 * ratio);
     group.rotation.set(ratio * (-0.12 + pointerY * 0.09), -0.06 + ratio * (0.12 + pointerX * 0.15), shudder);
   }

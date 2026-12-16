@@ -22,7 +22,7 @@
     <!-- Build Output -->
     <rect x="545" y="14" width="195" height="54" rx="6" fill="#f4f7f5" stroke="#436655" stroke-width="1.2"/>
     <text x="642" y="36" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1e1a18">Static Bundle (dist/)</text>
-    <text x="642" y="52" text-anchor="middle" font-size="8.6" fill="#436655">index.html · main.css · app.js (4.99 MB)</text>
+    <text x="642" y="52" text-anchor="middle" font-size="8.6" fill="#436655">index.html · main.css · app.js (5.81 MB)</text>
 
     <!-- WebGL Layer -->
     <rect x="20" y="106" width="230" height="128" rx="6" fill="#ffffff" stroke="#a84d2c" stroke-width="1.3"/>
