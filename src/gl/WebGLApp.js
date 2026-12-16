@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { clamp, damp } from '../core/math.js';
+import { clamp, damp, lerp } from '../core/math.js';
 import { DEFAULT_GRADE } from '../core/state.js';
 import { SHOTS } from '../data/storyData.js';
 import { createCameraRig } from './camera/CameraRig.js';
@@ -32,7 +32,7 @@ function invisibleAnchor() {
 
 export function createWebGLApp(canvas, store) {
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 45);
+  const camera = new THREE.PerspectiveCamera(32, store.rawWidth / Math.max(1, store.rawHeight), 0.1, 45);
   const anchor = new THREE.Vector3();
   const focusTarget = new THREE.Vector3();
   const focusOrigin = new THREE.Vector3();
@@ -67,7 +67,7 @@ export function createWebGLApp(canvas, store) {
       Object.assign(store.grade, targetGrade);
     }
     if (!available) return;
-    cameraRig.setShot(shot.camera, immediate);
+    cameraRig.setShot(shot.camera, shot.mobileCamera, immediate);
     if (immediate) cameraRig.update(0, store);
     diorama.setMotif(shot.motif, store.tradedCount);
     diorama.setMemoryFocusMode('normal');
@@ -102,6 +102,7 @@ export function createWebGLApp(canvas, store) {
     renderer.getDrawingBufferSize(drawingSize);
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
+    cameraRig.frameShot();
     postprocessing.setSize(drawingSize.x, drawingSize.y);
     forcedFirstFrame = true;
   }
@@ -135,6 +136,13 @@ export function createWebGLApp(canvas, store) {
     envUniforms.u_time.value = time;
     scene.background.set(grade.bgColorHex);
     cameraRig.update(dt, store);
+    const portraitWeight = cameraRig.portraitWeight;
+    let focusDistance = grade.bokehFocusDistance + store.cameraDollyZoomZOffset;
+    if (portraitWeight > 0) {
+      // Depth of field measures view-space depth, even when the subject sits above the aim point.
+      focusTarget.fromArray(shot.mobileCamera.focus).applyMatrix4(camera.matrixWorldInverse);
+      focusDistance = lerp(focusDistance, -focusTarget.z, portraitWeight);
+    }
     touchField.update(dt, camera, pointer.nx, pointer.ny, pointer.speed, pointer.active && !store.reducedMotion);
     diorama.update(dt, time, pointer, store.reducedMotion);
     motesState.shotIndex = shot.id;
@@ -142,9 +150,10 @@ export function createWebGLApp(canvas, store) {
     motesState.tradedCount = store.tradedCount;
     motesState.lightsOut = lightsOut;
     motesState.reducedMotion = store.reducedMotion;
-    motesState.focusDistance = grade.bokehFocusDistance + store.cameraDollyZoomZOffset;
+    motesState.focusDistance = focusDistance;
+    motesState.portraitWeight = portraitWeight;
     motes.update(dt, time, motesState);
-    postprocessing.updateUniforms(store, time);
+    postprocessing.updateUniforms(store, time, focusDistance, portraitWeight);
     if (forcedFirstFrame || store.introRatio > 0.001) {
       postprocessing.render(scene, camera);
       forcedFirstFrame = false;

@@ -1,5 +1,5 @@
 ﻿import * as THREE from 'three';
-import { clamp } from '../../core/math.js';
+import { clamp, lerp } from '../../core/math.js';
 import { createRenderTarget, disposeFboHelper, initFboHelper } from '../fboHelper.js';
 import { createBokehPass } from './BokehPass.js';
 import { createBloomPass } from './BloomPass.js';
@@ -46,12 +46,12 @@ export function createPostprocessing(renderer, irisMaskTexture) {
     bloom.setQuality(quality);
   }
 
-  function updateUniforms(store, time) {
+  function updateUniforms(store, time, focusDistance, portraitWeight) {
     const { grade } = store;
-    bokeh.uniforms.u_focusDistance.value = Math.max(0.01, grade.bokehFocusDistance + store.cameraDollyZoomZOffset);
-    bokeh.uniforms.u_fNumber.value = grade.bokehFNumber;
+    bokeh.uniforms.u_focusDistance.value = Math.max(0.01, focusDistance);
+    bokeh.uniforms.u_fNumber.value = lerp(grade.bokehFNumber, 9, portraitWeight);
     bokeh.uniforms.u_focalLength.value = grade.bokehFocalLength;
-    bokeh.uniforms.u_blurBias.value = grade.bokehBlurBias;
+    bokeh.uniforms.u_blurBias.value = grade.bokehBlurBias * (1 - portraitWeight);
 
     bloom.uniforms.u_amount.value = grade.bloomAmount;
     bloom.uniforms.u_threshold.value = grade.bloomThreshold;
@@ -72,7 +72,7 @@ export function createPostprocessing(renderer, irisMaskTexture) {
     final.uniforms.u_brightness.value = grade.brightness;
     final.uniforms.u_tint.value.set(grade.tintColorHex);
     final.uniforms.u_tintOpacity.value = grade.tintOpacity;
-    final.uniforms.u_borderSize.value = store.borderSize;
+    final.uniforms.u_borderSize.value = store.borderSize * (1 - portraitWeight * 0.45);
     final.uniforms.u_borderNoiseSpeed.value = store.reducedMotion ? 0 : store.borderNoiseSpeed;
     final.uniforms.u_borderColor.value.set(grade.borderColorHex ?? store.borderColorHex);
   }

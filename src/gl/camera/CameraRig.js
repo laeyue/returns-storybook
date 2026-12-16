@@ -1,5 +1,5 @@
 ﻿import { Vector3 } from 'three';
-import { clamp, damp } from '../../core/math.js';
+import { clamp, damp, lerp, smoothstep } from '../../core/math.js';
 import { createBrownianMotion } from './BrownianMotion.js';
 
 const DEG_TO_RAD = Math.PI / 180;
@@ -11,6 +11,10 @@ export function createCameraRig(camera) {
   const baseTarget = camera.getWorldDirection(new Vector3()).add(basePosition);
   const shotPosition = basePosition.clone();
   const shotTarget = baseTarget.clone();
+  const portraitPosition = new Vector3();
+  const portraitTarget = new Vector3();
+  let desktopPose, portraitPose;
+  let portraitWeight = 0;
   let baseFov = camera.fov;
   let shotFov = camera.fov;
   let orbitDistance = 0;
@@ -24,11 +28,25 @@ export function createCameraRig(camera) {
   let dollyFovOffset = 0;
   let recoilAge = RECOIL_DURATION;
 
+  function frameShot() {
+    portraitWeight = portraitPose ? smoothstep(1.15, 0.72, camera.aspect) : 0;
+    shotPosition.fromArray(desktopPose.position);
+    shotTarget.fromArray(desktopPose.target);
+    shotFov = desktopPose.fov;
+    if (portraitWeight === 0) return;
+    shotPosition.lerp(portraitPosition.fromArray(portraitPose.position), portraitWeight);
+    shotTarget.lerp(portraitTarget.fromArray(portraitPose.target), portraitWeight);
+    shotFov = lerp(shotFov, portraitPose.fov, portraitWeight);
+  }
+
   return {
-    setShot(shotCamera, immediate = false) {
-      shotPosition.fromArray(shotCamera.position);
-      shotTarget.fromArray(shotCamera.target);
-      shotFov = shotCamera.fov;
+    get portraitWeight() { return portraitWeight; },
+    frameShot,
+
+    setShot(shotCamera, mobileCamera, immediate = false) {
+      desktopPose = shotCamera;
+      portraitPose = mobileCamera;
+      frameShot();
       orbitDistance = shotCamera.orbitDistance ?? 0;
       lookStrength = shotCamera.lookStrength ?? 0;
       shakeStrength = shotCamera.shakeStrength ?? 0;
@@ -77,7 +95,8 @@ export function createCameraRig(camera) {
       store.cameraDollyZoomFovOffset = dollyFovOffset;
       store.cameraDollyZoomZOffset = zOffset;
 
-      const maxLookRad = activeLookStrength * 0.14;
+      const motionScale = lerp(1, 0.4, portraitWeight);
+      const maxLookRad = activeLookStrength * 0.14 * motionScale;
       lookX = reduced ? 0 : damp(lookX, pointerX * maxLookRad, 5, dt);
       lookY = reduced ? 0 : damp(lookY, pointerY * maxLookRad, 5, dt);
       const orbitPivot = Math.max(1.2, activeOrbitDistance * 6.5);
@@ -86,7 +105,7 @@ export function createCameraRig(camera) {
       camera.rotateX(lookY);
       camera.translateZ(orbitPivot);
 
-      const motion = brownian.update(dt, Math.max(0.18, activeShakeStrength * 3.5), reduced);
+      const motion = brownian.update(dt, Math.max(0.18, activeShakeStrength * 3.5) * motionScale, reduced);
       camera.translateX(motion.position.x);
       camera.translateY(motion.position.y);
       camera.translateZ(motion.position.z);

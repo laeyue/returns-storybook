@@ -326,6 +326,34 @@ h1, h2, h3, h4, p { margin: 0; }
   .chrome-top { font-size: 10px; }
   .story-line { font-size: 15px; }
 }
+@media (max-width: 780px) and (max-aspect-ratio: 1/1) {
+  :root { --bottom: max(87px, calc(env(safe-area-inset-bottom) + 66px)); }
+  .chrome-top { top: max(16px, env(safe-area-inset-top)); display: grid; gap: 0; }
+  .chrome-time { justify-content: center; min-height: 22px; }
+  .chrome-top nav { flex-wrap: nowrap; gap: clamp(6px, 2.2vw, 14px); }
+  .chrome-top button { min-height: 28px; }
+  .reading-column {
+    max-height: min(43dvh, calc(100dvh - var(--bottom) - max(85px, calc(env(safe-area-inset-top) + 69px))));
+    justify-content: flex-start; overflow-y: auto; overscroll-behavior-y: contain;
+    scrollbar-width: thin;
+  }
+  #story-deck, #story-interactive { flex: none; }
+  .story-line:not(:last-child), .story-line:has(+ .story-line + .story-line) { transform: none; }
+  .interactive-card { padding: 10px 12px; font-size: 14px; line-height: 1.35; }
+  .interactive-card h2 { font-size: 19px; }
+  .exchange-request { margin: 5px 0 8px; }
+  .offers { gap: 5px; }
+  .action-button { padding: 6px 9px; }
+  #story-hotspot { z-index: 3; }
+  .hotspot-caption {
+    max-width: calc(100vw - 48px); white-space: normal; width: max-content;
+    translate: clamp(calc(24px + 50% - var(--hotspot-x)), 0px,
+      calc(100vw - 24px - 50% - var(--hotspot-x))) 0;
+  }
+  #story-hotspot[data-anchor="press-camera"] .hotspot-caption {
+    top: auto; bottom: calc(100% + 6px);
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
   #custom-cursor { display: none; }

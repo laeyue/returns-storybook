@@ -75,6 +75,7 @@ export function createMotes(scene) {
     u_touchTexture: { value: neutral },
     u_time: { value: 0 },
     u_focusDistance: { value: 5 },
+    u_particleScale: { value: 1 },
     u_lightsOut: { value: 0 },
     u_embers: { value: 0 },
     u_count: { value: 380 },
@@ -99,6 +100,7 @@ export function createMotes(scene) {
       uniform sampler2D u_touchTexture;
       uniform vec3 u_burstPosition;
       uniform float u_time, u_focusDistance, u_lightsOut, u_embers, u_count, u_tradeLift, u_burstAge;
+      uniform float u_particleScale;
       varying vec2 v_uv1, v_uv2;
       varying float v_mix, v_alpha, v_snow, v_burst;
 
@@ -141,7 +143,7 @@ export function createMotes(scene) {
         v_uv2 = atlasUv(column, min(7.0, floor(row) + 1.0), uv);
         v_mix = fract(row);
         float size = mix(0.027, 0.105, a_seed.x) * (1.0 + row * 0.28);
-        view.xy += position.xy * size;
+        view.xy += position.xy * size * u_particleScale;
         gl_Position = projectionMatrix * view;
         float population = 1.0 - smoothstep(max(0.0, u_count - 38.0), u_count, a_seed.w);
         v_alpha = population * mix(0.19, 0.11, u_lightsOut) * (0.43 + a_seed.y * 0.57);
@@ -202,6 +204,7 @@ export function createMotes(scene) {
       lift = damp(lift, 0, 1.45, dt);
       uniforms.u_time.value = clock;
       uniforms.u_focusDistance.value = focus;
+      uniforms.u_particleScale.value = 1 - (stateInfo.portraitWeight ?? 0) * 0.25;
       uniforms.u_touchTexture.value = stateInfo.touchField?.texture ?? stateInfo.touchTexture?.value ?? stateInfo.touchTexture ?? neutral;
       uniforms.u_lightsOut.value = damp(uniforms.u_lightsOut.value, Number(lightsOut), 4, dt);
       uniforms.u_embers.value = damp(uniforms.u_embers.value, Number(warmExchange), 3, dt);

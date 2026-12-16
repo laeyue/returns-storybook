@@ -44,6 +44,7 @@ export const SHOTS = [
     clock: '11:41 PM',
     motif: 'dorm',
     camera: camera([3.35, 2.48, 5.15], [-0.12, 1.26, -0.70], 0.35, 0.3),
+    mobileCamera: { position: [3.95, 3.42, 7.85], target: [-0.13, -0.11, -0.65], fov: 71, focus: [0, 1, -0.65] },
     grade: grade({ envWarmth: 0.36, envNight: 0.82, bgColorHex: '#191820', tintColorHex: '#d2d4ee' }),
     steps: [
       line('Christmas Eve. I was twenty-two, alone in my dorm room, with nothing particularly special planned for the night.'),
@@ -58,6 +59,7 @@ export const SHOTS = [
     clock: '11:44 PM',
     motif: 'ad',
     camera: { ...camera([-1.24, 1.49, 0.86], [-1.59, 0.95, -0.78], 0.10, 0.14), fov: 44 },
+    mobileCamera: { position: [-1.23, 1.75, 2.16], target: [-1.24, 0.08, -0.7], fov: 69, focus: [-1.36, 0.59, -0.68] },
     grade: grade({ envWarmth: 0.72, envNight: 0.54, bokehFNumber: 7, bokehFocusDistance: 4.97, bloomAmount: 0.22, bgColorHex: '#2a1f20', borderColorHex: '#f4dfbd' }),
     anchor: { id: 'dial-phone', position: [-1.36, 0.615, -0.68], label: 'Press call', action: 'ring' },
     steps: [
@@ -86,6 +88,7 @@ export const SHOTS = [
     clock: '11:46 PM',
     motif: 'call',
     camera: { ...camera([-1.20, 1.47, 0.86], [-1.59, 0.94, -0.78], 0.09, 0.12, 0.015), fov: 44 },
+    mobileCamera: { position: [-1.21, 1.76, 2.12], target: [-1.24, 0.06, -0.7], fov: 69, focus: [-1.36, 0.59, -0.68] },
     grade: grade({ envWarmth: 0.35, envNight: 0.9, bokehFNumber: 7, bokehFocusDistance: 4.97, tintColorHex: '#c5cce8', vignetteFrom: 0.29, bgColorHex: '#13131c' }),
     steps: [
       line('I pressed the call.'),
@@ -112,6 +115,7 @@ export const SHOTS = [
     clock: '11:48 PM',
     motif: 'exchange1',
     camera: { ...camera([1.54, 1.62, 1.10], [0.60, 1.25, -1.32], 0.22, 0.22), fov: 37 },
+    mobileCamera: { position: [1.03, 1.7, 1.35], target: [0.92, 0.54, -1.42], fov: 60, focus: [0.94, 1.1, -1.42] },
     grade: grade({ envWarmth: 0.63, envNight: 0.48, tintColorHex: '#d0dbaf', bloomThreshold: 0.68, bgColorHex: '#232822' }),
     steps: [
       heading('First exchange'),
@@ -139,6 +143,7 @@ export const SHOTS = [
     clock: '11:50 PM',
     motif: 'exchange2',
     camera: { ...camera([1.38, 1.50, 0.84], [0.59, 1.20, -1.35], 0.18, 0.18), fov: 38 },
+    mobileCamera: { position: [1.02, 1.6, 1.3], target: [0.94, 0.55, -1.42], fov: 59, focus: [0.94, 1.05, -1.42] },
     grade: grade({ envWarmth: 0.83, envNight: 0.35, tintColorHex: '#f2c58d', tintOpacity: 0.2, bloomRadius: 0.58, bgColorHex: '#32251c' }),
     steps: [
       heading('Second exchange'),
@@ -167,6 +172,7 @@ export const SHOTS = [
     clock: '11:52 PM',
     motif: 'exchange3',
     camera: { ...camera([1.43, 1.51, 0.99], [0.59, 1.23, -1.39], 0.17, 0.17, 0.04), fov: 37 },
+    mobileCamera: { position: [1.04, 1.63, 1.35], target: [0.94, 0.58, -1.42], fov: 60, focus: [0.94, 1.12, -1.42] },
     grade: grade({ envWarmth: 0.59, envNight: 0.65, bokehFocusDistance: 5.15, bokehFNumber: 4.5, bokehBlurBias: 0.04, bgColorHex: '#261f29' }),
     steps: [
       heading('Third exchange'),
@@ -211,6 +217,7 @@ export const SHOTS = [
     clock: '11:55 PM',
     motif: 'exchange4',
     camera: { ...camera([1.57, 1.62, 1.04], [0.61, 1.25, -1.36], 0.23, 0.21), fov: 37 },
+    mobileCamera: { position: [1.06, 1.72, 1.37], target: [0.94, 0.67, -1.42], fov: 60, focus: [0.94, 1.18, -1.42] },
     grade: grade({ envWarmth: 0.86, envNight: 0.47, bloomAmount: 0.42, haloStrength: 0.2, bgColorHex: '#302520' }),
     steps: [
       heading('Fourth exchange'),
@@ -239,6 +246,7 @@ export const SHOTS = [
     clock: '11:57 PM',
     motif: 'exchange5',
     camera: { ...camera([1.33, 1.42, 0.78], [0.59, 1.18, -1.37], 0.14, 0.15), fov: 39 },
+    mobileCamera: { position: [1.01, 1.57, 1.27], target: [0.94, 0.56, -1.42], fov: 59, focus: [0.94, 1.08, -1.42] },
     grade: grade({ envWarmth: 0.29, envNight: 0.88, tintColorHex: '#c3b5d6', vignetteColorHex: '#120f1b', vignetteFrom: 0.22, bgColorHex: '#191422' }),
     steps: [
       heading('Fifth exchange'),
@@ -269,6 +277,7 @@ export const SHOTS = [
     clock: '11:58 PM',
     motif: 'ending',
     camera: camera([1.73, 1.62, 1.44], [-0.16, 1.01, -0.66], 0.14, 0.14),
+    mobileCamera: { position: [0.31, 1.86, 2.55], target: [0.2, 0.17, -1.18], fov: 67, focus: [0.55, 1, -0.96] },
     grade: grade({ envWarmth: 0.4, envNight: 0.92, bloomAmount: 0.16, bokehFNumber: 4.5, bgColorHex: '#111017', borderColorHex: '#e0d8ce' }),
     anchor: { id: 'press-camera', position: [0.72, 1.10, -0.84], label: 'Press the power button', action: 'cameraClick' },
     steps: [

@@ -26,11 +26,13 @@ export class Hotspot {
     this.x = x;
     this.y = y;
     this.element.style.translate = `${x}px ${y}px`;
+    this.element.style.setProperty('--hotspot-x', `${x}px`);
   }
 
-  show(label, action) {
+  show(label, action, anchor) {
     this.active = true;
     this.caption.textContent = label;
+    this.element.dataset.anchor = anchor;
     this.action = action;
   }
 

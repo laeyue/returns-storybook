@@ -180,7 +180,7 @@ export class StoryUI {
     this.anchor = anchor.id ?? anchor;
     this.hotspot.show(label, () => {
       if (this.mode === 'action' && this.director.canRead() && this.drawer.hidden) handler();
-    });
+    }, this.anchor);
   }
 
   choice(step) {
