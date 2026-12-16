@@ -47,8 +47,8 @@
   <thead>
     <tr>
       <th align="left" width="34%">Project Team</th>
-      <th align="left" width="33%">Artifact Format</th>
-      <th align="left" width="33%">Narrative &amp; Documentation</th>
+      <th align="left" width="30%">Development &amp; Implementation</th>
+      <th align="left" width="36%">Artifact &amp; Documentation</th>
     </tr>
   </thead>
   <tbody>
@@ -60,13 +60,13 @@
         Julmar M. Dimasindel
       </td>
       <td valign="top">
-        <strong>Final Project Digital Artifact</strong><br />
-        Standalone Interactive Web Fiction<br />
-        (Static HTML/CSS/JS, <code>file://</code> &amp; HTTPS)
+        <strong>Kent Alexis T. Alia</strong><br />
+        3D Engineering, Shaders, Audio &amp; Interactive Architecture
       </td>
       <td valign="top">
-        9 Choreographed Scenes · 5 Exchanges · Return Receipt<br />
-        Full PDF Reference: <a href="./Returns_Technical_Documentation.pdf"><code>Returns_Technical_Documentation.pdf</code></a>
+        <strong>Final Project Digital Artifact</strong><br />
+        Standalone Web Fiction (<code>file://</code> &amp; HTTPS)<br />
+        9 Scenes · 5 Exchanges · <a href="./Returns_Technical_Documentation.pdf"><code>Returns_Technical_Documentation.pdf</code></a>
       </td>
     </tr>
   </tbody>
@@ -555,11 +555,15 @@ The eight frames below were captured directly from the compiled production bundl
 
 ## Credits
 
-**Final Project Digital Artifact** — Created by:
+**Final Project Digital Artifact**
 
+### Project Team
 - **Kiershey A. Ali**
 - **Janna Wayne B. Cristino**
 - **Mohammad Shaquelle D. Marmay**
 - **Julmar M. Dimasindel**
+
+### Development & Implementation
+- **Kent Alexis T. Alia**
 
 See [CREDITS.md](./CREDITS.md) for full software licenses and audio colophon.

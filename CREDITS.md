@@ -9,6 +9,10 @@
 - Mohammad Shaquelle D. Marmay
 - Julmar M. Dimasindel
 
+## Development & Implementation
+
+- Kent Alexis T. Alia
+
 ## Audio
 
 Returns uses an original procedural soundscape. The chord bed, room tone, interface sounds, and story foley are synthesized in the browser with the Web Audio API.
