@@ -1,0 +1,31 @@
+# The cups fold face up, leaving the band in a low arc behind them.
+def arc_point(i, inset) = ((0.089+inset)*cos(pi*i/32),0.005+(0.087+inset)*sin(pi*i/32))
+def crescent(w) = [arc_point(i,w/2) for i in range(33)] + [arc_point(32-i,-w/2) for i in range(33)]
+hp_headband = loft([(-0.009,crescent(0.007)),(-0.008,crescent(0.012)),(-0.005,crescent(0.016)),(0.001,crescent(0.019)),(0.004,crescent(0.018)),(0.006,crescent(0.014))],segs=66)
+  | rot(-20,0,0) | align_z0(0)
+  | mat("Graphite soft-touch headband",color=(0.145,0.167,0.173),roughness=0.56)
+  | smooth(35) | unwrap(45, 0.01)
+
+# Housing and cushion share the same inward cant and mounting plane.
+def fit_right(m) = m | rot(0,-11,0) | move(0.055,-0.041,0.00534265188772231)
+_housing = revolve([(0,0),(0.028,0),(0.031,0.001),(0.034,0.003),(0.036,0.006),(0.037,0.010),(0.037,0.021),(0.0364,0.024),(0.0352,0.025),(0.0352,0.026),(0.0362,0.027),(0.035,0.029),(0.031,0.030),(0,0.030)],segs=48) | scale(1,1.25,1)
+_right_shell = fit_right(_housing)
+hp_cups = union([_right_shell,_right_shell | mirror(x)])
+  | mat("Satin blue graphite housings",color=(0.215,0.283,0.32),metallic=0.28,roughness=0.39)
+  | smooth(35) | unwrap(45, 0.01)
+
+# A continuous annular section gives each pad a rounded lip and deep sound well.
+_pad = revolve([(0.022,0.0297),(0.030,0.0297),(0.034,0.0305),(0.036,0.033),(0.037,0.039),(0.0365,0.045),(0.0345,0.050),(0.0315,0.052),(0.0265,0.052),(0.023,0.050),(0.021,0.047),(0.020,0.042),(0.0205,0.036),(0.022,0.0297)],segs=48) | scale(1,1.25,1)
+_right_pad = fit_right(_pad)
+hp_cushions = union([_right_pad,_right_pad | mirror(x)])
+  | mat("Charcoal memory foam leather",color=(0.088,0.091,0.088),roughness=0.77)
+  | smooth(35) | unwrap(45, 0.01)
+
+def rail(a,b,c,d,w,h) = sweep([(w*cos(i*pi/5),h*sin(i*pi/5)) for i in range(10)],bezier([a,b,c,d],segs=12))
+_slider = rail((0.089,0.014,0.038),(0.089,0.009,0.037),(0.085,0.005,0.036),(0.077,0.001,0.034),0.0053,0.0037)
+_outer = rail((0.078,0.002,0.034),(0.094,-0.003,0.033),(0.096,-0.016,0.027),(0.088,-0.027,0.023),0.0037,0.0032)
+_inner = rail((0.080,0.002,0.034),(0.057,0.012,0.031),(0.027,0.004,0.027),(0.024,-0.025,0.025),0.0037,0.0032)
+_right_yoke = union([_slider,_outer,_inner])
+hp_yokes = union([_right_yoke,_right_yoke | mirror(x)])
+  | mat("Brushed titanium sliders and yokes",color=(0.46,0.48,0.49),metallic=0.78,roughness=0.33)
+  | smooth(35) | unwrap(45, 0.01)

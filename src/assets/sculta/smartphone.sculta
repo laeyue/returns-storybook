@@ -1,0 +1,38 @@
+# Face-up phone. The charging port is on the -Y edge.
+def _corner(i) = (i//5)*pi/2
+def _angle(i) = _corner(i)+(i%5)*pi/8
+def _outline(w,d,r) = [((w/2-r)*sqrt(2)*cos(_corner(i)+pi/4)+r*cos(_angle(i)),(d/2-r)*sqrt(2)*sin(_corner(i)+pi/4)+r*sin(_angle(i))) for i in range(20)]
+def _slab(w,d,r,z0,z1) = extrude2d(_outline(w,d,r),z0,z1)
+
+_display_pocket = _slab(0.133,0.252,0.005,0.0167,0.026) | move(0,-0.003,0)
+_usb_port = _slab(0.019,0.0050,0.00235,-0.011,0.011) | rot(90,0,0) | move(0,-0.138,0.0095)
+_earpiece_pocket = _slab(0.024,0.0034,0.0016,0.0177,0.025) | move(-0.004,0.130,0)
+_selfie_pocket = cyl(0.0022,0.008,segs=18,at=(0.021,0.130,0.022))
+phone_body = loft([(0,_outline(0.140,0.270,0.011)),(0.0026,_outline(0.145,0.275,0.0135)),(0.0178,_outline(0.145,0.275,0.0135)),(0.021,_outline(0.141,0.271,0.0115))])
+  | cut(_display_pocket)
+  | cut(_usb_port)
+  | cut(_earpiece_pocket)
+  | cut(_selfie_pocket)
+  | mat("Midnight graphite",color=(0.055,0.067,0.081),metallic=0.62,roughness=0.29)
+  | smooth(35) | unwrap(45, 0.01)
+
+def _button(x,y,length) = box(0.0046,length,0.0056,at=(x,y,0.011)) | bevel(all,0.00125,segs=2)
+phone_buttons = union([_button(0.0720,0.050,0.032),_button(-0.0720,0.055,0.022),_button(-0.0720,0.025,0.022)])
+  | mat("Satin titanium controls",color=(0.24,0.28,0.32),metallic=0.68,roughness=0.32)
+  | smooth(35) | unwrap(45, 0.01)
+
+phone_screen = _slab(0.1322,0.2512,0.0046,0.0166,0.02015) | move(0,-0.003,0)
+  | mat("Smoked indigo display glass",color=(0.035,0.054,0.079),metallic=0.18,roughness=0.17)
+  | smooth(35) | unwrap(45, 0.01)
+
+_earpiece = _slab(0.0228,0.0027,0.00125,0.0175,0.01945) | move(-0.004,0.130,0)
+_selfie = cyl(0.0018,0.0021,segs=18,at=(0.021,0.130,0.0189))
+phone_bezel_detail = union([_earpiece,_selfie])
+  | mat("Black ceramic inserts",color=(0.012,0.016,0.023),metallic=0.23,roughness=0.30)
+  | smooth(35) | unwrap(45, 0.01)
+
+_rim_opening = _slab(0.1386,0.2676,0.0100,0.018,0.024)
+phone_frame_rim = loft([(0.0195,_outline(0.1418,0.2718,0.012)),(0.0205,_outline(0.142,0.272,0.012)),(0.022,_outline(0.1406,0.2706,0.0113))])
+  | cut(_rim_opening)
+  | mat("Brushed blue titanium rim",color=(0.25,0.30,0.35),metallic=0.75,roughness=0.23)
+  | smooth(35) | unwrap(45, 0.01)

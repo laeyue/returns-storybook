@@ -277,12 +277,15 @@ export function createAudioManager(store) {
         const bus = ringGain;
         const lowpass = filter('lowpass', 2800, bus);
         const band = filter('highpass', 320, lowpass);
+        const mattress = filter('lowpass', 205, bus);
         let lastVoice;
         for (const offset of [0.035, 1.84]) {
           tone(band, now + offset, 440, 0.049, 0.065, 0.72, 0.24);
-          lastVoice = tone(band, now + offset, 480, 0.041, 0.065, 0.72, 0.24);
+          tone(band, now + offset, 480, 0.041, 0.065, 0.72, 0.24);
+          lastVoice = tone(mattress, now + offset, 118, 0.018, 0.045, 0.88, 0.135, 'triangle');
         }
         lastVoice.addEventListener('ended', () => {
+          mattress.disconnect();
           band.disconnect();
           lowpass.disconnect();
           bus.disconnect();

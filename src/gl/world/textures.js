@@ -93,16 +93,6 @@ function voxelGrain(u, v, seed, columns, rows) {
   return 0.55 * (block - 0.5) + 0.22 * (hash(x, y, seed + 23) - 0.5);
 }
 
-function rotaryGrain(u, v) {
-  const x = u - 0.5, y = v - 0.5;
-  const radius = hypot(x, y);
-  const angle = Math.atan2(y, x);
-  const slot = ((Math.round(-11 * angle / TAU) % 11) + 11) % 11;
-  const ticks = slot !== 10 && radius > 0.426 && radius < 0.464 && cos(11 * angle) > 0.97;
-  const enamel = radius > 0.308 && radius < 0.407;
-  return (ticks ? -0.42 : enamel ? 0.22 : 0) + 0.035 * sin(TAU * radius * 141);
-}
-
 export function createTextureLibrary({ maxAnisotropy = 4, onReady } = {}) {
   const textures = {};
   const pendingImages = new Set();
@@ -223,7 +213,6 @@ export function createTextureLibrary({ maxAnisotropy = 4, onReady } = {}) {
   }, { size: 512 });
   surface('brushedBrass', [228, 198, 152], 42, (u, v, grain) => 0.55 * brushed(u, v) + 0.25 * grain,
     { size: 512, height: 256, bump: 'brushedBrassBump' });
-  surface('rotaryDialFace', [224, 195, 150], 114, rotaryGrain, { size: 512 });
 
   surface('giftWrapA', [219, 177, 158], 77, (u, v) =>
     0.24 * sin(TAU * (u + v) * 7) + 0.50 * weave(u, v) + paperFibers(u, v),

@@ -57,9 +57,9 @@ export const SHOTS = [
     title: 'The advertisement',
     clock: '11:44 PM',
     motif: 'ad',
-    camera: camera([1.32, 1.91, 3.4], [0.24, 0.90, 0.04], 0.24, 0.28),
+    camera: { ...camera([-2.63, 1.40, -0.08], [-1.33, 0.76, -0.72], 0.10, 0.14), fov: 44 },
     grade: grade({ envWarmth: 0.72, envNight: 0.54, bloomAmount: 0.32, bgColorHex: '#2a1f20', borderColorHex: '#f4dfbd' }),
-    anchor: { id: 'dial-phone', position: [0, 0.9, 0], label: 'Press call', action: 'ring' },
+    anchor: { id: 'dial-phone', position: [-1.34, 0.615, -0.63], label: 'Press call', action: 'ring' },
     steps: [
       line('Then, somewhere between a sponsored post and a video I had already seen twice, an advertisement caught my attention.'),
       line('It was accompanied by a picture of an old-fashioned telephone and a short description:'),
@@ -85,7 +85,7 @@ export const SHOTS = [
     title: 'The call',
     clock: '11:46 PM',
     motif: 'call',
-    camera: camera([1.2, 1.6, 4.8], [0, 0.8, 0], 0.18, 0.18, 0.04),
+    camera: { ...camera([-2.54, 1.39, -0.13], [-1.38, 0.73, -0.72], 0.09, 0.12, 0.015), fov: 43 },
     grade: grade({ envWarmth: 0.35, envNight: 0.9, tintColorHex: '#c5cce8', vignetteFrom: 0.29, bgColorHex: '#13131c' }),
     steps: [
       line('I pressed the call.'),

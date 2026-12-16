@@ -1,0 +1,50 @@
+# Book spines run along Y. The C section leaves the fore-edge and both ends open.
+def jacket(w, d, h, board, spine) = extrude2d([(-w/2,0),(w/2,0),(w/2,board),(-w/2+spine,board),(-w/2+spine,h-board),(w/2,h-board),(w/2,h),(-w/2,h)],-d/2,d/2) | bevel(all,0.00125) | rot(90,0,0) | align_z0(0)
+def lower(m) = m | move(-0.024,-0.012,0)
+def upper(m) = m | rot(0,0,10) | move(-0.028,-0.009,0.036)
+def journal(m) = m | rot(0,0,-8) | move(-0.034,-0.007,0.066)
+
+book_bottom_cover = lower(jacket(0.23,0.165,0.036,0.004,0.009))
+  | mat("Atlantic blue bookcloth",color=(0.095,0.24,0.315),roughness=0.82)
+  | smooth(35) | unwrap(45, 0.01)
+book_top_cover = upper(jacket(0.210,0.155,0.030,0.0037,0.008))
+  | mat("Oxblood bookcloth",color=(0.46,0.16,0.135),roughness=0.77)
+  | smooth(35) | unwrap(45, 0.01)
+
+# Slightly inset edges and shallow grooves catch light like folded gatherings.
+def leaf_outline(w,d,x,inset) = [(x-w/2+inset,-d/2+inset),(x+w/2-inset,-d/2+inset),(x+w/2-inset,d/2-inset),(x-w/2+inset,d/2-inset)]
+def leaves(w,d,h,x,z) = loft([(z+h*i/20,leaf_outline(w,d,x,0.00032*(1+cos(i*pi)))) for i in range(21)],segs=4)
+_paper_lower = lower(leaves(0.218,0.157,0.0284,0.0027,0.0038))
+_paper_upper = upper(leaves(0.199,0.147,0.0230,0.0023,0.0035))
+_sticky = leaves(0.071,0.071,0.009,0,0) | rot(0,0,-6) | move(0.139,-0.069,0)
+book_pages = union([_paper_lower,_paper_upper,_sticky])
+  | mat("Warm ivory paper",color=(0.92,0.845,0.66),roughness=0.94)
+  | smooth(35) | unwrap(45, 0.01)
+
+# Notebook boards project slightly past the rounded paper core.
+def tablet(w,d,h,z,r) = box(w,d,h,z0=z) | bevel(all,r)
+_journal_back = tablet(0.175,0.135,0.0023,0,0.00085) | mat("Sage notebook card",color=(0.35,0.46,0.30),roughness=0.82)
+_journal_core = tablet(0.171,0.131,0.010,0.0021,0.0014) | move(0.0005,0,0) | mat("Notebook paper",color=(0.84,0.80,0.65),roughness=0.85)
+_journal_front = _journal_back | move(0,0,0.0117)
+notebook_cover = journal(union([_journal_back,_journal_core,_journal_front]))
+  | smooth(35) | unwrap(45, 0.01)
+
+def ring(y) = torus(0.00775,0.00066,segs=24,rings=8) | rot(90,0,0) | move(-0.085,y,0.00875) | mat("Brushed wire",color=(0.56,0.56,0.53),metallic=0.74,roughness=0.31)
+_marker = revolve([(0,0),(0.0039,0),(0.0056,0.002),(0.0056,0.019),(0.0048,0.020),(0.0048,0.022),(0.0053,0.023),(0.0053,0.098),(0.0041,0.101),(0,0.101)],segs=12)
+  | rot(0,90,0) | rot(0,0,24) | move(-0.043,-0.030,0.0196)
+  | mat("Marigold marker",color=(0.84,0.47,0.105),roughness=0.43)
+notebook_spiral = journal(union([ring(i*0.0078-0.0585) for i in range(16)]) | add(_marker))
+  | smooth(35) | unwrap(45, 0.01)
+
+def cup_position(m) = m | move(0.145,0.058,0)
+pen_cup = cup_position(revolve([(0,0),(0.031,0),(0.034,0.0015),(0.034,0.004),(0.037,0.008),(0.038,0.015),(0.039,0.061),(0.040,0.088),(0.0405,0.092),(0.0395,0.094),(0.0365,0.095),(0.0342,0.093),(0.0335,0.089),(0.0325,0.024),(0.031,0.015),(0.027,0.010),(0,0.010)],segs=48))
+  | mat("Glazed oat stoneware",color=(0.68,0.54,0.37),roughness=0.29)
+  | smooth(35) | unwrap(45, 0.01)
+
+def pencil(h) = revolve([(0,0),(0.0035,0),(0.0037,0.002),(0.0037,h-0.013),(0.0026,h-0.009),(0.00055,h),(0,h)],segs=6)
+_ochre = pencil(0.143) | rot(7,-12,0) | move(-0.009,-0.010,0.0104) | mat("Ochre pencil",color=(0.83,0.49,0.12),roughness=0.61)
+_red = pencil(0.128) | rot(15,5,0) | move(0,-0.013,0.0104) | mat("Brick pencil",color=(0.62,0.23,0.17),roughness=0.62)
+_blue = revolve([(0,0),(0.003,0),(0.004,0.002),(0.004,0.070),(0.0047,0.071),(0.0047,0.118),(0.0041,0.121),(0,0.121)],segs=16) | rot(-3,13,0) | move(0.011,-0.004,0.0104) | mat("Ink blue fineliner",color=(0.14,0.27,0.43),roughness=0.51)
+_ruler = tablet(0.019,0.0028,0.166,0,0.00065) | rot(-14,-4,-12) | move(0.004,0.009,0.01065) | mat("Maple ruler",color=(0.71,0.48,0.27),roughness=0.59)
+stationery_tools = cup_position(union([_ochre,_red,_blue,_ruler]))
+  | smooth(35) | unwrap(45, 0.01)

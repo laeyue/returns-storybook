@@ -5,7 +5,10 @@ import { createStorybookMaterial } from '../shaders.js';
 import { createCameraProp } from './CameraProp.js';
 import { createTextureLibrary } from './textures.js';
 import { buildGlbGroup } from './glb.js';
-import rotaryPhone from '../../assets/models/rotary_phone.glb';
+import smartphoneModel from '../../assets/models/smartphone.glb';
+import laptopModel from '../../assets/models/laptop.glb';
+import collegeBooksModel from '../../assets/models/college_books.glb';
+import headphonesModel from '../../assets/models/headphones.glb';
 import chairModel from '../../assets/models/chair.glb';
 import deskLamp from '../../assets/models/desk_lamp.glb';
 import deskProps from '../../assets/models/desk_props.glb';
@@ -139,6 +142,8 @@ export function createDiorama(scene, envUniforms, touchField, options = {}) {
   const brass = { map: textures.brushedBrass, bumpMap: textures.brushedBrassBump, bumpScale: 0.008, glazeStrength: 0.45 };
   const leather = { map: textures.pebbledLeather, bumpMap: textures.pebbledLeatherBump, bumpScale: 0.008, glazeStrength: 0.18 };
   const needles = { map: textures.pineFoliage, bumpFromMap: true, bumpScale: 0.022, uvRepeat: [3, 1.5] };
+  const aluminum = { map: textures.brushedChampagne, bumpMap: textures.brushedMetalBump,
+    bumpScale: 0.004, glazeStrength: 0.42, specStrength: 0.84 };
   const haloMap = textures.radialSoft;
   const haloPaint = paint('#d59655', { emissive: '#d08b45', emissiveIntensity: 0.53,
     map: haloMap, opacity: 0.65, transparent: true });
@@ -244,23 +249,124 @@ export function createDiorama(scene, envUniforms, touchField, options = {}) {
   }, [-0.36, 0.72, 0.14]);
   const lampAnchor = makeGroup(lamp.lamp_chain, 0.034, 0.198, 0.023);
 
-  const smartphone = makeGroup(room, -1.34, surfaceY(furniture.bed_quilt, -1.34, -0.63), -0.63);
-  smartphone.rotation.y = -0.24;
-  box(smartphone, dark, 0, 0.014, 0, 0.153, 0.028, 0.28, 0.012);
-  const screen = paint('#30323d', { map: textures.opticalGlass, glazeStrength: 0.32,
-    emissive: '#a3b5d1', emissiveIntensity: 0.7 });
-  screen.uniforms.u_worldClock = clock;
-  screen.fragmentShader = `
-    uniform float u_worldClock;
-    ${screen.fragmentShader.replace('col += u_emissive * u_emissiveIntensity;', `
-      float scroll = fract(v_uv.y + 0.17 * u_worldClock);
-      float post = step(0.28, fract(scroll * 3.0)) * step(0.13, v_uv.x) * step(v_uv.x, 0.83);
-      float line = step(0.78, fract(scroll * 22.0)) * step(0.08, v_uv.x) * step(v_uv.x, 0.75);
-      col += u_emissive * u_emissiveIntensity * (0.12 + post * 0.50 + line * 0.30);
-    `)}
-  `;
-  const screenFace = mesh(smartphone, new THREE.PlaneGeometry(0.137, 0.250), screen, 0, 0.03, 0);
-  screenFace.rotation.x = -Math.PI / 2;
+  function display(color, intensity, declarations, emission) {
+    const material = paint(color, { map: textures.opticalGlass, glazeStrength: 0.24,
+      emissiveIntensity: intensity });
+    Object.assign(material.uniforms, {
+      u_worldClock: clock, u_screenMin: { value: new THREE.Vector2() },
+      u_screenSize: { value: new THREE.Vector2() },
+    });
+    material.vertexShader = 'varying vec3 v_screenLocal;\n' +
+      material.vertexShader.replace('v_localY = position.y;', 'v_localY = position.y; v_screenLocal = position;');
+    material.fragmentShader = `
+      varying vec3 v_screenLocal;
+      uniform vec2 u_screenMin, u_screenSize;
+      uniform float u_worldClock;
+      ${declarations}
+      float displayRect(vec2 p, vec2 low, vec2 high) {
+        vec2 ramp = smoothstep(low, low + vec2(0.012), p) *
+          (1.0 - smoothstep(high - vec2(0.012), high, p));
+        return ramp.x * ramp.y;
+      }
+      ${material.fragmentShader.replace('col += u_emissive * u_emissiveIntensity;', emission)}
+    `;
+    return material;
+  }
+
+  function mapDisplay(part, material, axis) {
+    const bounds = new THREE.Box3();
+    // Sculta display primitives share mesh-local coordinates independently of the UV charts.
+    for (const mesh of part.children) {
+      mesh.geometry.computeBoundingBox();
+      bounds.union(mesh.geometry.boundingBox);
+    }
+    material.uniforms.u_screenMin.value.set(bounds.min.x, bounds.min[axis]);
+    material.uniforms.u_screenSize.value.set(bounds.max.x - bounds.min.x, bounds.max[axis] - bounds.min[axis]);
+  }
+
+  const phoneX = -1.34, phoneZ = -0.63;
+  const phoneBaseY = surfaceY(furniture.bed_quilt, phoneX, phoneZ);
+  const phoneRotation = -0.24;
+  const smartphone = makeGroup(room, phoneX, phoneBaseY, phoneZ);
+  smartphone.rotation.y = phoneRotation;
+  const phoneMode = { value: 0 };
+  const ringPulse = { value: 0 };
+  const screen = display('#22283b', 0.9, 'uniform float u_phoneMode, u_ringPulse;', `
+    vec2 p = (v_screenLocal.xz - u_screenMin) / u_screenSize;
+    float scroll = fract(p.y + 0.17 * u_worldClock);
+    float post = displayRect(vec2(p.x, fract(scroll * 3.0)), vec2(0.12, 0.12), vec2(0.88, 0.59));
+    float line = displayRect(vec2(p.x, fract(scroll * 21.0)), vec2(0.15, 0.65), vec2(0.76, 0.91));
+    vec3 feed = vec3(0.10, 0.23, 0.42) * (0.25 + post * 0.95 + line * 0.40);
+
+    float card = displayRect(p, vec2(0.09, 0.19), vec2(0.91, 0.79));
+    float header = displayRect(p, vec2(0.19, 0.29), vec2(0.71, 0.34));
+    float copy = displayRect(vec2(p.x, fract(p.y * 19.0)), vec2(0.19, 0.45), vec2(0.8, 0.69));
+    copy *= step(0.51, p.y) * step(p.y, 0.66);
+    float button = displayRect(p, vec2(0.27, 0.69), vec2(0.74, 0.74));
+    vec3 ad = vec3(0.16, 0.073, 0.026) + vec3(0.92, 0.67, 0.40) * card *
+      (0.93 + 0.07 * sin(u_worldClock * 3.0) - 0.49 * header - 0.34 * copy - 0.32 * button);
+
+    vec2 q = (p - vec2(0.50, 0.43)) * vec2(1.0, 1.9);
+    float radius = length(q);
+    float halo = 1.0 - smoothstep(0.015, 0.043,
+      abs(radius - (0.24 + 0.025 * sin(u_worldClock * 6.0) + 0.048 * u_ringPulse)));
+    float trace = 1.0 - smoothstep(0.014, 0.032,
+      abs(q.y - 0.075 * sin(q.x * 50.0 - u_worldClock * 7.0) * (1.0 - abs(q.x) * 3.3)));
+    trace *= 1.0 - smoothstep(0.13, 0.19, abs(q.x));
+    float dots = 1.0 - smoothstep(0.037, 0.055,
+      length(vec2(fract((p.x - 0.05) * 4.0) - 0.5, (p.y - 0.80) * 7.6)));
+    dots *= step(0.15, p.x) * step(p.x, 0.90);
+    float timer = displayRect(p, vec2(0.36, 0.64), vec2(0.64, 0.665));
+    vec3 call = vec3(0.085, 0.13, 0.09) + vec3(0.68, 0.72, 0.39) *
+      (halo * (0.65 + 0.35 * u_ringPulse) + trace * 0.83 + dots * 0.49 + timer * 0.40);
+    vec3 light = mix(feed, ad, min(u_phoneMode, 1.0));
+    col += mix(light, call, max(u_phoneMode - 1.0, 0.0)) * u_emissiveIntensity;
+  `);
+  Object.assign(screen.uniforms, { u_phoneMode: phoneMode, u_ringPulse: ringPulse });
+  const phoneEdge = paint('#d4c4b4', aluminum);
+  const phoneParts = mount(smartphone, smartphoneModel, {
+    phone_body: paint('#434958', leather), phone_buttons: phoneEdge, phone_frame_rim: phoneEdge,
+    phone_bezel_detail: paint('#31343c', { ...aluminum, glazeStrength: 0.23 }), phone_screen: screen,
+  });
+  mapDisplay(phoneParts.phone_screen, screen, 'z');
+  const dialAnchor = makeGroup(smartphone, 0, 0.042, 0);
+
+  const laptopScreen = display('#2a3042', 0.42, '', `
+    vec2 p = (v_screenLocal.xy - u_screenMin) / u_screenSize;
+    float sheet = displayRect(p, vec2(0.18, 0.09), vec2(0.94, 0.83));
+    float header = displayRect(p, vec2(0.06, 0.85), vec2(0.94, 0.94));
+    vec2 row = vec2(p.x, fract(p.y * 18.0));
+    float lines = displayRect(row, vec2(0.25, 0.33), vec2(0.87 - 0.28 * fract(floor(p.y * 18.0) * 0.618), 0.56));
+    col += u_emissiveIntensity * (vec3(0.12, 0.19, 0.31) +
+      sheet * vec3(0.53, 0.47, 0.37) * (1.0 - 0.67 * lines) + header * vec3(0.16, 0.26, 0.29));
+  `);
+  const laptopMetal = paint('#bac2ca', aluminum);
+  const laptopCharcoal = paint('#44454c', { ...leather, glazeStrength: 0.08 });
+  const laptop = mount(room, laptopModel, {
+    laptop_base: laptopMetal, laptop_lid: laptopMetal, laptop_keys: laptopCharcoal,
+    laptop_hinge: laptopCharcoal, laptop_screen: laptopScreen,
+  }, [-0.24, 0.72, -0.60], 0.34);
+  mapDisplay(laptop.laptop_screen, laptopScreen, 'y');
+
+  const notebookPaper = paint('#ead9b7', kraft);
+  const notebookSage = paint('#acb280', fabric);
+  const wire = paint('#c6bdac', aluminum);
+  const marker = paint('#e2a540', { ...leather, glazeStrength: 0.30 });
+  const stationery = {
+    'Ochre pencil': paint('#e1ae55', wood), 'Brick pencil': paint('#b8644d', wood),
+    'Ink blue fineliner': paint('#526d94', leather), 'Maple ruler': paint('#cfaa77', wood),
+  };
+  mount(room, collegeBooksModel, {
+    book_bottom_cover: paint('#536e90', linen), book_top_cover: paint('#a25952', linen),
+    book_pages: notebookPaper, notebook_cover: (name) => name === 'Notebook paper' ? notebookPaper : notebookSage,
+    notebook_spiral: (name) => name === 'Marigold marker' ? marker : wire,
+    pen_cup: paint('#d0b28e', stoneware), stationery_tools: (name) => stationery[name],
+  }, [0.98, 0.72, 0.10], -0.26);
+
+  mount(room, headphonesModel, {
+    hp_headband: paint('#78869a', leather), hp_cups: paint('#bec0ba', stoneware),
+    hp_yokes: wire, hp_cushions: paint('#4f5059', leather),
+  }, [0.25, 0.72, -0.66], -0.24);
 
   const keepsakes = KEEP_POSITIONS.map(([x, y, z], index) => {
     const holder = makeGroup(group, x, y, z);
@@ -283,23 +389,10 @@ export function createDiorama(scene, envUniforms, touchField, options = {}) {
     return entry;
   }
 
-  const phone = vignette('phone');
-  const phoneClay = paint('#a85247', { ...stoneware, glazeStrength: 0.36, specStrength: 0.56 });
-  const phoneBrass = paint('#bea17b', { ...brass, specStrength: 1.05 });
-  const phoneDark = paint('#64464a', leather);
-  const { dial_wheel: dial } = mount(phone.object, rotaryPhone, {
-    phone_body: phoneClay, handset: phoneClay, handset_caps: phoneDark, cord: phoneDark,
-    dial_plate: paint('#d4bda1', { ...brass, map: textures.rotaryDialFace, specStrength: 0.8 }),
-    dial_wheel: phoneBrass, dial_stop: phoneBrass,
-  });
-  const dialAxis = new THREE.Vector3(0, Math.cos(50 * Math.PI / 180), Math.sin(50 * Math.PI / 180));
-  const dialHome = dial.quaternion.clone();
-  const dialAnchor = makeGroup(dial, 0, dialAxis.y * 0.016, dialAxis.z * 0.016);
-
   const rings = Array.from({ length: 3 }, () => {
     const mat = paint('#c0876a', { emissive: '#eab680', emissiveIntensity: 1.05, transparent: true, opacity: 0.67 });
-    const ring = mesh(group, new THREE.TorusGeometry(1, 0.012, 8, 80), mat, 0.24, 0.95, 0.13);
-    ring.rotation.x = -0.35;
+    const ring = mesh(group, new THREE.TorusGeometry(1, 0.012, 8, 80), mat, phoneX, phoneBaseY + 0.03, phoneZ);
+    ring.rotation.x = Math.PI / 2;
     ring.visible = false;
     return ring;
   });
@@ -414,7 +507,7 @@ export function createDiorama(scene, envUniforms, touchField, options = {}) {
   const cameraProp = createCameraProp(envUniforms, textureLib, drawerCenter);
   group.add(cameraProp.group);
   const scratch = new THREE.Vector3();
-  let motif, tradedCount, armed, callEnded, lightsOut, ringAge, denialAge, voiceAge;
+  let motif, tradedCount, armed, callActive, callEnded, lightsOut, ringStarted, denialAge, voiceAge;
   let memoryMode, slip, roomLight, warmth, localTimeScale;
 
   function setMotif(nextMotif, count = tradedCount) {
@@ -453,9 +546,9 @@ export function createDiorama(scene, envUniforms, touchField, options = {}) {
     localTimeScale = damp(localTimeScale, armed ? 0.14 : 1, 4.1, dt);
     clock.value += dt * localTimeScale * lite;
     const local = clock.value;
-    const active = motif === 'ad' || motif === 'call' ? (callEnded ? null : 'phone') : motif;
+    const active = motif;
     denialAge += dt;
-    ringAge += dt;
+    const ringAge = (performance.now() - ringStarted) / 1000;
     voiceAge += dt;
     roomLight = damp(roomLight, lightsOut ? 0 : 1, 4.2, dt);
     warmth = damp(warmth, tradedCount / 5, 2.5, dt);
@@ -472,7 +565,7 @@ export function createDiorama(scene, envUniforms, touchField, options = {}) {
       entry.object.position.set(0.24 + (name === active ? recoil * 0.028 * lite : 0),
         entry.height - (1 - amount) * 0.061 + (floats ? Math.sin(local * 1.9) * 0.038 * lite : 0), 0);
       if (floats) entry.object.scale.setScalar(0.4 + 0.6 * amount);
-      entry.object.rotation.y = name === 'phone' ? 0 : Math.sin(local * 0.64) * 0.091 * lite;
+      entry.object.rotation.y = Math.sin(local * 0.64) * 0.091 * lite;
       entry.object.rotation.z = name === active ? recoil * 0.036 * lite : 0;
       for (const mat of entry.materials) {
         setOpacity(mat, amount);
@@ -486,18 +579,26 @@ export function createDiorama(scene, envUniforms, touchField, options = {}) {
         uniforms.u_emissiveIntensity.value = mat.userData.originalIntensity * (1 - pulse) + 3.5 * pulse;
       }
     }
-    if (!phone.object.visible) phone.object.position.y = phone.height;
-    const dialAngle = ringAge < 1.8 ? Math.sin(ringAge * 16) * 0.18 * (1 - ringAge / 1.8) * lite : 0;
-    dial.quaternion.copy(dialHome);
-    dial.rotateOnAxis(dialAxis, dialAngle);
+    const secondBurst = ringAge >= 1.84;
+    const burstAge = ringAge - (secondBurst ? 1.84 : 0.035);
+    const burstLength = secondBurst ? 1.06 : 1.065;
+    const ringing = !callEnded && burstAge >= 0 && burstAge < burstLength;
+    const buzz = ringing ? lite * smoothstep(0, 0.045, burstAge) *
+      (1 - smoothstep(burstLength - 0.11, burstLength, burstAge)) : 0;
+    const haptic = ringing ? burstAge * 58 : 0;
+    smartphone.position.set(phoneX + Math.sin(haptic) * 0.0055 * buzz, phoneBaseY,
+      phoneZ + Math.sin(haptic + 1.8) * 0.0055 * buzz);
+    smartphone.rotation.y = phoneRotation + Math.sin(haptic + 0.6) * 0.028 * buzz;
+    ringPulse.value = buzz;
+    const targetMode = ringing || (callActive && !callEnded) ? 2 : motif === 'ad' && !callEnded ? 1 : 0;
+    phoneMode.value = damp(phoneMode.value, targetMode, 7.5, dt);
     rings.forEach((ring, i) => {
-      const phase = (ringAge - i * 0.22) / 1.13;
-      const gain = callEnded ? phone.amount : 1;
-      ring.visible = phase >= 0 && phase < 1 && gain > 0.01;
+      const phase = (burstAge - i * 0.077) / (burstLength - i * 0.077);
+      ring.visible = ringing && !lightsOut && phase > 0 && phase < 1;
       if (!ring.visible) return;
-      ring.scale.setScalar(0.17 + phase * (0.98 * lite + 0.30));
-      ring.position.y = 0.955 + phase * 0.25 * lite;
-      setOpacity(ring.material, gain * Math.sin(Math.PI * phase));
+      ring.scale.setScalar(0.15 - i * 0.038 + phase * (0.19 + 0.23 * lite));
+      ring.position.y = phoneBaseY + 0.03 + (phase * 0.12 + i * 0.009) * lite;
+      setOpacity(ring.material, Math.sin(Math.PI * phase));
     });
 
     pieces.forEach(({ piece, angle, radius, height }, i) => {
@@ -529,7 +630,9 @@ export function createDiorama(scene, envUniforms, touchField, options = {}) {
       keepsake.age += dt;
       const consumed = i < tradedCount;
       const dissolve = consumed ? smoothstep(0, 1.42, keepsake.age) : 0;
-      const alpha = (1 - dissolve) * roomLight;
+      // The keepsake nearest the bed crosses the sightline to the desk in the phone close-ups.
+      const inPhoneForeground = i === KEEP_POSITIONS.length - 1 && (motif === 'ad' || motif === 'call');
+      const alpha = inPhoneForeground ? 0 : (1 - dissolve) * roomLight;
       holder.visible = alpha > 0.006;
       if (!holder.visible) return;
       holder.position.set(x, y + Math.sin(local * 1.16 + i) * 0.056 * lite + dissolve * 0.64 * lite, z);
@@ -547,15 +650,18 @@ export function createDiorama(scene, envUniforms, touchField, options = {}) {
     });
     uniformsOf(lampGlow).u_emissiveIntensity.value = roomLight * (1.05 - warmth * 0.26);
     uniformsOf(lampBulb).u_emissiveIntensity.value = roomLight * 1.35;
-    uniformsOf(screen).u_emissiveIntensity.value = roomLight * (0.71 + lite * Math.sin(local * 2.2) * 0.069);
+    uniformsOf(screen).u_emissiveIntensity.value = (roomLight < 0.002 ? 0 : roomLight) * 0.9;
+    uniformsOf(laptopScreen).u_emissiveIntensity.value = (roomLight < 0.002 ? 0 : roomLight) * 0.42;
     cameraProp.update(dt, time, pointer, reducedMotion);
   }
 
   function restart() {
     motif = 'dorm';
     tradedCount = 0;
-    armed = callEnded = lightsOut = false;
-    ringAge = denialAge = voiceAge = Infinity;
+    armed = callActive = callEnded = lightsOut = false;
+    phoneMode.value = 0;
+    ringStarted = -Infinity;
+    denialAge = voiceAge = Infinity;
     memoryMode = 'normal';
     warmth = slip = clock.value = 0;
     roomLight = localTimeScale = 1;
@@ -572,8 +678,8 @@ export function createDiorama(scene, envUniforms, touchField, options = {}) {
   return {
     group, cameraProp, setMotif,
     setMemoryFocusMode(mode) { memoryMode = mode; },
-    onRing() { ringAge = 0; callEnded = false; },
-    onEndCall() { callEnded = true; },
+    onRing() { ringStarted = performance.now(); callActive = true; callEnded = false; },
+    onEndCall() { callActive = false; callEnded = true; },
     onTradeApproved,
     onTradeDenied() { denialAge = 0; },
     onArmFinal() { armed = true; },

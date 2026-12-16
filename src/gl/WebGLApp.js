@@ -55,7 +55,7 @@ export function createWebGLApp(canvas, store) {
     shot = nextShot;
     memoryBias = undefined;
     targetGrade = { ...DEFAULT_GRADE, borderColorHex: store.borderColorHex, ...shot.grade };
-    if (shot.id === 1 || shot.id >= 3) {
+    if (shot.id >= 1) {
       // Keep the depth of field on the sculpt as the authored framing moves closer.
       focusOrigin.fromArray(shot.camera.position);
       focusTarget.fromArray(shot.camera.target);

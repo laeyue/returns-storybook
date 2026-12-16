@@ -27,10 +27,10 @@
 <table>
   <thead>
     <tr>
-      <th align="center" width="25%">12 / 71</th>
+      <th align="center" width="25%">15 / 85</th>
       <th align="center" width="25%">25</th>
       <th align="center" width="25%">100%</th>
-      <th align="center" width="25%">3.43 MB</th>
+      <th align="center" width="25%">4.99 MB</th>
     </tr>
   </thead>
   <tbody>
@@ -112,13 +112,13 @@ Rather than presenting the prose as static web pages, the application translates
 - **Progressive Loss Rendered Spatially:** Five floating Polaroid keepsakes orbit the dorm perimeter at the start of the story. Every approved exchange dissolves one keepsake upward into glowing embers, shifts the window fairy lights from warm amber toward cold winter blue, dims the bedside lamp, and reduces the chordal density of the Web Audio score.
 - **Physicalized Narrative Mechanics:** Denied trades trigger a synchronized UI shake, camera recoil impulse, crimson emissive pulse on the active 3D vignette, and a muted stamp thud. The third exchange manipulates the depth-of-field bokeh blur bias (`slipFocus` → `settleBlurry`) while scattering floating paper scraps as the narrator's childhood memory slips out of focus. The fifth exchange slows local world time to `0.14×` once armed for final confirmation.
 - **Tactile Epilogue Interaction:** In Scene 9, the vintage champagne digital camera lifts smoothly out of the open wooden desk drawer into hero framing. Clicking its projected 3D power-button hotspot produces two distinct hardware reactions: a brief lens-barrel extension stutter with a failing red LED flash and strained motor whine on attempt 1, followed by a dead body shudder and dry click on attempt 2. Flipping the bedside lamp off transitions the entire room into near-dark moonlight with 35 slow-drifting motes and total acoustic stillness.
-- **Zero-Server Offline Architecture:** Every asset—12 parametric `.glb` models, 4 seamless `.jpg` surface textures, 25 procedural textures, synthesized audio, and all dependencies—compiles into three static files under `dist/` that open directly via `file://` without CORS errors or host servers, while also deploying cleanly to static CDNs such as Cloudflare Pages.
+- **Zero-Server Offline Architecture:** Every asset—15 parametric `.glb` models, 4 seamless `.jpg` surface textures, 24 procedural textures, synthesized audio, and all dependencies—compiles into three static files under `dist/` that open directly via `file://` without CORS errors or host servers, while also deploying cleanly to static CDNs such as Cloudflare Pages.
 
 | Shot | Title & Clock | Motif | Primary 3D Focal Model | Lighting, Optics & Audio Shift |
 | ---: | :--- | :--- | :--- | :--- |
-| 0 | Christmas Eve · `11:41 PM` | `dorm` | Full dorm room, open drawer, chair, lamp | Cool winter night (`envNight 0.82`), warm desk pool, `Fmaj7–Cmaj7` |
-| 1 | The advertisement · `11:44 PM` | `ad` | Bell 500 rotary phone + 3D `dial-phone` hotspot | Warm vintage tint (`#2a1f20`), bloom `0.32`, expanding ring waves |
-| 2 | The call · `11:46 PM` | `call` | Closer rotary phone framing + subtle shake | Deep midnight blue-charcoal, tighter vignette, `Dm9–Am7–Fmaj7` |
+| 0 | Christmas Eve · `11:41 PM` | `dorm` | Full dorm room, laptop, books, headphones, bed phone | Cool winter night (`envNight 0.82`), warm desk pool, `Fmaj7–Cmaj7` |
+| 1 | The advertisement · `11:44 PM` | `ad` | Bed smartphone (ad screen) + 3D `dial-phone` hotspot | Warm vintage tint (`#2a1f20`), bloom `0.32`, center-right bed framing |
+| 2 | The call · `11:46 PM` | `call` | Ringing bed smartphone + active-call waveform & waves | Deep midnight blue-charcoal, dual ring bursts + 118 Hz hum, `Dm9–Am7–Fmaj7` |
 | 3 | First exchange · `11:48 PM` | `exchange1` | Floating Minecraft-inspired voxel island | Warm sage tint (`#d0dbaf`), glowing cottage & post lanterns, ember lift |
 | 4 | Second exchange · `11:50 PM` | `exchange2` | Stoneware cocoa mug, marshmallows, steam | Golden warmth (`envWarmth 0.83`), curling pointer-reactive scent ribbons |
 | 5 | Third exchange · `11:52→53 PM` | `exchange3` | Shoji lattice paper lantern + 16 paper scraps | Dynamic bokeh blur bias (`0.12 → 0.62 → 0.28`), `Bbmaj7–Am7–Em7` |
@@ -149,10 +149,10 @@ returns-storybook/
 ├── public/
 │   └── index.html                            # semantic DOM shell + SVG #goo
 ├── dist/                                     # deployable static output
-│   ├── index.html                            # 4.9 KB
+│   ├── index.html                            # 5.3 KB
 │   └── assets/
-│       ├── app.js                            # 3.43 MB (classic IIFE + assets)
-│       └── main.css                          # 15.7 KB
+│       ├── app.js                            # 4.99 MB (classic IIFE + assets)
+│       └── main.css                          # 15.6 KB
 └── src/
     ├── main.js                               # StoryDirector & rAF entry
     ├── core/                                 # state, signals, math
@@ -162,24 +162,24 @@ returns-storybook/
     ├── ui/                                   # 10 hybrid 2D interface modules
     ├── styles/                               # main.css responsive design
     └── assets/
-        ├── sculta/                           # 12 parametric .sculta sources
-        ├── models/                           # 12 compiled watertight .glb files
+        ├── sculta/                           # 15 parametric .sculta sources
+        ├── models/                           # 15 compiled watertight .glb files
         └── textures/                         # 4 seamless 512×512 surface JPEGs
 ```
 
 | Subsystem | Files | LOC | Primary Role |
 | :--- | ---: | ---: | :--- |
-| `src/main.js` | 1 | 348 | Lifecycle, input, GSAP choreography |
-| `src/core/` | 3 | 130 | Reactive store, signals, math utilities |
-| `src/data/` | 1 | 309 | Verbatim 9-shot story & shot grades |
-| `src/gl/` (core + cam) | 6 | 804 | Renderer, IBL probes, GLSL, camera rig |
-| `src/gl/post/` | 4 | 647 | Bokeh DoF, 5-level bloom, iris grade |
-| `src/gl/world/` | 6 | 1,409 | GLB loader, diorama, digicam, touch, motes |
-| `src/audio/` | 1 | 363 | Procedural score, room air, foley |
-| `src/ui/` | 10 | 698 | Deck, hotspots, goo CTA, receipt, modal |
-| `src/styles/` & `public/` | 2 | 411 | Editorial stylesheet & HTML shell |
-| `src/assets/sculta/` | 12 | 414 | Declarative CAD scripts for 71 parts |
-| **Total Codebase** | **46** | **5,533** | **+ 12 binary GLBs & 4 surface JPEGs** |
+| `src/main.js` | 1 | 349 | Lifecycle, input, GSAP choreography |
+| `src/core/` | 3 | 133 | Reactive store, signals, math utilities |
+| `src/data/` | 1 | 310 | Verbatim 9-shot story & shot grades |
+| `src/gl/` (core + cam) | 6 | 810 | Renderer, IBL probes, GLSL, camera rig |
+| `src/gl/post/` | 4 | 651 | Bokeh DoF, 5-level bloom, iris grade |
+| `src/gl/world/` | 6 | 1,510 | GLB loader, diorama, digicam, touch, motes |
+| `src/audio/` | 1 | 367 | Procedural score, room air, foley |
+| `src/ui/` | 10 | 697 | Deck, hotspots, goo CTA, receipt, modal |
+| `src/styles/` & `public/` | 2 | 437 | Editorial stylesheet & HTML shell |
+| `src/assets/sculta/` | 15 | 552 | Declarative CAD scripts for 85 parts |
+| **Total Codebase** | **49** | **5,816** | **+ 15 binary GLBs & 4 surface JPEGs** |
 
 ---
 
@@ -246,19 +246,19 @@ Sculta evaluates scripts in a right-handed **Z-up** metric coordinate system (`z
         <sub><strong><code>digicam.sculta</code></strong> — 11 parts, boolean recesses &amp; telescoping barrels</sub>
       </td>
       <td width="25%" valign="top">
-        <img src="docs/images/sculta-phone.jpg" alt="rotary_phone.sculta 4-view studio render" width="100%" />
+        <img src="docs/images/sculta-laptop.jpg" alt="laptop.sculta 4-view studio render" width="100%" />
         <br />
-        <sub><strong><code>rotary_phone.sculta</code></strong> — Bell 500 body, 10-hole cut dial &amp; coil cord</sub>
+        <sub><strong><code>laptop.sculta</code></strong> — Open clamshell, QWERTY keycap deck &amp; trackpad</sub>
       </td>
       <td width="25%" valign="top">
-        <img src="docs/images/sculta-lantern.jpg" alt="paper_lantern.sculta 4-view studio render" width="100%" />
+        <img src="docs/images/sculta-college-books.jpg" alt="college_books.sculta 4-view studio render" width="100%" />
         <br />
-        <sub><strong><code>paper_lantern.sculta</code></strong> — Dark shoji lattice frame &amp; brass bail</sub>
+        <sub><strong><code>college_books.sculta</code></strong> — Textbooks, spiral notebook, sticky notes &amp; pen cup</sub>
       </td>
       <td width="25%" valign="top">
-        <img src="docs/images/sculta-tree.jpg" alt="christmas_tree.sculta 4-view studio render" width="100%" />
+        <img src="docs/images/sculta-headphones.jpg" alt="headphones.sculta 4-view studio render" width="100%" />
         <br />
-        <sub><strong><code>christmas_tree.sculta</code></strong> — Scalloped pine tiers, 5-pt star &amp; 3D bows</sub>
+        <sub><strong><code>headphones.sculta</code></strong> — Curved headband, metal swivel yokes &amp; ear cushions</sub>
       </td>
     </tr>
   </tbody>
@@ -266,18 +266,21 @@ Sculta evaluates scripts in a right-handed **Z-up** metric coordinate system (`z
 
 | Assembly (`.glb`) | Size | Parts | Exported Node Names & Notable Geometric Techniques |
 | :--- | ---: | ---: | :--- |
-| `digicam.glb` | 133.8 KB | 11 | `body`, `grip`, `top_dials`, `power_button`, `lens_mount`, `lens_sleeve`, `lens_inner`, `lens_glass`, `flash_lens`, `lcd_screen`, `led_bulb` — lofted grip swell, boolean LCD/flash/lens pockets, knurled 20-tooth mode dial |
-| `rotary_phone.glb` | 243.8 KB | 7 | `phone_body`, `dial_plate`, `dial_wheel`, `dial_stop`, `handset`, `handset_caps`, `cord` — sloped lofted Bell housing, raised cradle forks, 10 boolean finger holes, centered dial pivot, helical tube cord |
-| `chair.glb` | 101.8 KB | 2 | `chair_wood`, `sweater` — splayed tapered legs, stretchers, curved double backrest rails, draped fabric trimmed to contact surface |
-| `desk_lamp.glb` | 142.4 KB | 5 | `lamp_base`, `lamp_stem`, `lamp_shade`, `lamp_bulb`, `lamp_chain` — lathe-turned pedestal, wire spider harp, hollow shelled shade, pull chain |
-| `desk_props.glb` | 61.9 KB | 4 | `carton_body`, `carton_interior`, `chopsticks`, `desk_mug` — lofted & shelled takeout pagoda box with 4 splayed flaps, diagonal chopsticks, D-handle mug |
-| `voxel_island.glb` | 201.8 KB | 6 | `island_stone`, `island_dirt`, `island_grass`, `island_wood`, `island_foliage`, `island_lanterns` — stepped floating rocky base, pitched-roof cabin, stepping path, voxel tree, post lanterns |
-| `cocoa_mug.glb` | 152.6 KB | 5 | `mug_coaster`, `mug_body`, `mug_rim`, `mug_cocoa` (2 materials: cocoa + 3 marshmallows), `mug_spoon` — revolved wheel-thrown cup, unioned `arc_tube` handle, swept spoon |
-| `paper_lantern.glb` | 158.6 KB | 3 | `lantern_frame`, `lantern_brass`, `lantern_paper` — footed square pedestal, 4 corner posts, shoji mullion cage, overhanging roof, arched brass handle |
-| `christmas_tree.glb` | 294.5 KB | 10 | `tree_pot`, `tree_trunk`, `tree_foliage_a/b`, `tree_star`, `tree_ornaments`, `gift_a/b_box`, `gift_a/b_ribbon` — 5 alternating star-lobed fluted tiers, 5-pt star, 3D crossed ribbons & double-loop bows |
-| `portrait_frame.glb` | 57.8 KB | 5 | `frame_wood`, `frame_brass`, `frame_mat`, `frame_photo`, `frame_easel` — stepped mitered frame with boolean rabbet window, inner gold fillet, museum mat, hinged rear easel leg |
-| `dorm_desk_bed.glb` | 213.2 KB | 9 | `desk_top`, `desk_legs`, `desk_drawer_box`, `desk_drawer_tray`, `desk_handle`, `bed_frame`, `bed_mattress`, `bed_quilt`, `bed_pillow` — 0.15 m bed/desk separation, hollow open drawer tray (`0.48×0.42×0.12 m`), slatted headboard |
-| `window_casing.glb` | 132.6 KB | 4 | `wall_back`, `window_frame`, `window_sill`, `curtain_rod` — full 4.18×2.58 m cut-away wall with boolean window opening, mullions, corbelled sill, baseboard & finial curtain rod |
+| `digicam.glb` | 130.7 KB | 11 | `body`, `grip`, `top_dials`, `power_button`, `lens_mount`, `lens_sleeve`, `lens_inner`, `lens_glass`, `flash_lens`, `lcd_screen`, `led_bulb` — lofted grip swell, boolean LCD/flash/lens pockets, knurled mode dial |
+| `smartphone.glb` | 84.7 KB | 5 | `phone_body`, `phone_buttons`, `phone_screen`, `phone_bezel_detail`, `phone_frame_rim` — rounded metal bumper, USB-C cutout, side volume/power keys, recessed display glass, earpiece slot |
+| `laptop.glb` | 439.0 KB | 5 | `laptop_base`, `laptop_keys`, `laptop_hinge`, `laptop_lid`, `laptop_screen` — chamfered unibody deck, full QWERTY keycap array, recessed trackpad, 106° hinged display bezel |
+| `college_books.glb` | 565.7 KB | 7 | `book_bottom_cover`, `book_top_cover`, `book_pages`, `notebook_cover`, `notebook_spiral`, `pen_cup`, `stationery_tools` — staggered textbooks, spiral-bound notebook, highlighter, sticky notes, stoneware cup & tools |
+| `headphones.glb` | 337.1 KB | 4 | `hp_headband`, `hp_yokes`, `hp_cups`, `hp_cushions` — resting flat-swiveled wireless over-ear headphones with arched headband, forked yokes & plush oval pads |
+| `chair.glb` | 99.4 KB | 2 | `chair_wood`, `sweater` — splayed tapered legs, stretchers, curved double backrest rails, draped fabric trimmed to contact surface |
+| `desk_lamp.glb` | 139.1 KB | 5 | `lamp_base`, `lamp_stem`, `lamp_shade`, `lamp_bulb`, `lamp_chain` — lathe-turned pedestal, wire spider harp, hollow shelled shade, pull chain |
+| `desk_props.glb` | 60.4 KB | 4 | `carton_body`, `carton_interior`, `chopsticks`, `desk_mug` — lofted & shelled takeout pagoda box with 4 splayed flaps, diagonal chopsticks, D-handle mug |
+| `voxel_island.glb` | 197.1 KB | 6 | `island_stone`, `island_dirt`, `island_grass`, `island_wood`, `island_foliage`, `island_lanterns` — stepped floating rocky base, pitched-roof cabin, stepping path, voxel tree, post lanterns |
+| `cocoa_mug.glb` | 149.1 KB | 5 | `mug_coaster`, `mug_body`, `mug_rim`, `mug_cocoa` (2 materials: cocoa + 3 marshmallows), `mug_spoon` — revolved wheel-thrown cup, unioned `arc_tube` handle, swept spoon |
+| `paper_lantern.glb` | 154.9 KB | 3 | `lantern_frame`, `lantern_brass`, `lantern_paper` — footed square pedestal, 4 corner posts, shoji mullion cage, overhanging roof, arched brass handle |
+| `christmas_tree.glb` | 287.6 KB | 10 | `tree_pot`, `tree_trunk`, `tree_foliage_a/b`, `tree_star`, `tree_ornaments`, `gift_a/b_box`, `gift_a/b_ribbon` — 5 alternating star-lobed fluted tiers, 5-pt star, 3D crossed ribbons & bows |
+| `portrait_frame.glb` | 56.5 KB | 5 | `frame_wood`, `frame_brass`, `frame_mat`, `frame_photo`, `frame_easel` — stepped mitered frame with boolean rabbet window, inner gold fillet, museum mat, hinged rear easel leg |
+| `dorm_desk_bed.glb` | 208.2 KB | 9 | `desk_top`, `desk_legs`, `desk_drawer_box`, `desk_drawer_tray`, `desk_handle`, `bed_frame`, `bed_mattress`, `bed_quilt`, `bed_pillow` — 0.15 m bed/desk separation, hollow open drawer tray, slatted headboard |
+| `window_casing.glb` | 129.5 KB | 4 | `wall_back`, `window_frame`, `window_sill`, `curtain_rod` — full 4.18×2.58 m cut-away wall with boolean window opening, mullions, corbelled sill, baseboard & finial curtain rod |
 
 ### 4.2 Synchronous Binary GLB Parser (`src/gl/world/glb.js`)
 
@@ -285,8 +288,8 @@ Three.js's stock `GLTFLoader.parse()` executes asynchronously, which creates a c
 
 - Validates the 12-byte GLB header (`0x46546c67` magic, version `2`, byte length) and extracts the UTF-8 JSON chunk (`0x4e4f534a`) and single embedded binary chunk (`0x004e4942`).
 - Decodes typed accessors (`Uint8Array`, `Uint16Array`, `Uint32Array`, `Float32Array`) for `POSITION`, `NORMAL`, `TEXCOORD_0`, and triangle indices while enforcing bounds checks and interleaved `byteStride` support.
-- Preserves full node transform hierarchies (`matrix` or TRS) and maps every named node into a flat lookup dictionary `parts[nodeName]` so animation controllers directly move sub-parts (e.g., `parts.power_button`, `parts.lens_sleeve`, `parts.dial_wheel`).
-- Passes each primitive's glTF material name into `resolveMaterial(nodeName, materialName, primIndex)`, allowing single-node multi-material meshes such as `mug_cocoa` to assign distinct shaders to `"Drinking chocolate"` and `"Vanilla marshmallows"`.
+- Preserves full node transform hierarchies (`matrix` or TRS) and maps every named node into a flat lookup dictionary `parts[nodeName]` so animation controllers directly move sub-parts (e.g., `parts.power_button`, `parts.lens_sleeve`, `parts.phone_screen`).
+- Passes each primitive's glTF material name into `resolveMaterial(nodeName, materialName, primIndex)`, allowing single-node multi-material meshes such as `mug_cocoa` or `stationery_tools` to assign distinct shaders per material slot.
 
 ```text
 # src/assets/sculta/digicam.sculta (excerpt) — Boolean pockets & lofted ergonomic grip
@@ -339,23 +342,23 @@ vec3 col = diffuse * (1.0 + 0.035 * tooth * toothFade) + bounce
 
 ### 5.2 Pure 3D Surface Texture Library (`src/gl/world/textures.js`)
 
-All materials strictly use **pure tileable surface textures**—zero illustrative pictures or scenic paintings. Four seamless 512×512 JPEG surface maps are bundled inline as base64 data URLs and uploaded over matching 512×512 neutral fallback canvases so WebGL2 reuses immutable texture storage without black-frame flicker. Twenty-five additional high-resolution albedo and linear height/bump textures are synthesized deterministically in memory using wrap-safe seeded value noise, cellular Voronoi pebbling, woven warp/weft harmonics, and radial optical gradients, all configured with mipmaps and up to `8×` anisotropic filtering.
+All materials strictly use **pure tileable surface textures**—zero illustrative pictures or scenic paintings. Four seamless 512×512 JPEG surface maps are bundled inline as base64 data URLs and uploaded over matching 512×512 neutral fallback canvases so WebGL2 reuses immutable texture storage without black-frame flicker. Twenty-four additional high-resolution albedo and linear height/bump textures are synthesized deterministically in memory using wrap-safe seeded value noise, cellular Voronoi pebbling, woven warp/weft harmonics, and radial optical gradients, all configured with mipmaps and up to `8×` anisotropic filtering.
 
 | Texture Key(s) | Source & Resolution | Color Space | Applied 3D Model Surfaces |
 | :--- | :--- | :--- | :--- |
-| `woodPlanks` | Seamless JPEG · 512² (48.8 KB) | sRGB + `bumpFromMap` | Floor boards (rotated UVs + golden-ratio offset), desk, bed, chair, lantern & picture frames, trunk |
-| `cozyFabric` | Seamless JPEG · 512² (75.9 KB) | sRGB + `bumpFromMap` | Dorm rug, bed duvet/quilt, draped chair sweater |
-| `ceramicClay` | Seamless JPEG · 512² (45.5 KB) | sRGB + `bumpFromMap` | Cocoa mug, desk mug, Bell 500 phone shell, Christmas tree pot, voxel island stone |
+| `woodPlanks` | Seamless JPEG · 512² (48.8 KB) | sRGB + `bumpFromMap` | Floor boards (rotated UVs + golden-ratio offset), desk, bed, chair, lantern & picture frames, ruler, pencils |
+| `cozyFabric` | Seamless JPEG · 512² (75.9 KB) | sRGB + `bumpFromMap` | Dorm rug, bed duvet/quilt, draped chair sweater, spiral notebook cover |
+| `ceramicClay` | Seamless JPEG · 512² (45.5 KB) | sRGB + `bumpFromMap` | Cocoa mug, desk mug, pen cup, headphone cups, Christmas tree pot, voxel island stone |
 | `pineFoliage` | Seamless JPEG · 512² (78.9 KB) | sRGB + `bumpFromMap` | 5-tier Christmas tree pine & sage boughs, voxel island tree canopy |
 | `plaster` / `plasterBump` | Procedural noise · 512² | sRGB / Linear | Dorm back wall, window casing trim, platform base |
-| `linen` / `linenBump` | Procedural weave · 512² | sRGB / Linear | Mattress, pillow, sheer curtains, lamp shade, paper lantern core, satin ribbons |
-| `kraftPaper` / `kraftBump` | Procedural fiber · 512² | sRGB / Linear | Takeout carton, 16 orbiting lantern scraps, Polaroid borders, portrait museum mat |
+| `linen` / `linenBump` | Procedural weave · 512² | sRGB / Linear | Mattress, pillow, sheer curtains, lamp shade, paper lantern core, hardcover textbooks, ribbons |
+| `kraftPaper` / `kraftBump` | Procedural fiber · 512² | sRGB / Linear | Takeout carton, textbook pages & sticky notes, 16 orbiting lantern scraps, Polaroid borders, portrait mat |
 | `frostedGlass` / `...Bump` | Procedural crystal · 512² | sRGB / Linear | Dorm winter window glass pane (soft condensation contrast `36`) |
-| `brushedChampagne` + bump | Procedural satin · 512×256 | sRGB / Linear | Digicam champagne body & silver lens mount (fine satin contrast `28`) |
-| `pebbledLeather` + bump | Voronoi cellular · 512² | sRGB / Linear | Digicam handgrip & sleeve, rotary handset caps & cord, smartphone chassis |
+| `brushedChampagne` + bump | Procedural satin · 512×256 | sRGB / Linear | Digicam body & lens mount, laptop aluminum unibody, smartphone rim & buttons, headphone yokes |
+| `pebbledLeather` + bump | Voronoi cellular · 512² | sRGB / Linear | Digicam grip & sleeve, smartphone chassis, laptop keycaps, headphone headband & ear cushions |
 | `knurledMetal` + bump | Machined crosshatch · 512×256 | sRGB / Linear | Digicam mode dial, shutter collar, power button, inner zoom barrel |
-| `flashDiffuser` + bump, `opticalGlass` | Fresnel ribs / radial coat · 512 | sRGB / Linear | Digicam flash window, front optical lens, rear LCD, smartphone screen |
-| `brushedBrass` + bump, `rotaryDialFace` | Anisotropic brass / 11-slot ring | sRGB / Linear | Desk drawer bail pull, lamp hardware, lantern bail, rotary dial & stop |
+| `flashDiffuser` + bump, `opticalGlass` | Fresnel ribs / radial coat · 512 | sRGB / Linear | Digicam flash window, front optical lens, rear LCD, smartphone display, laptop screen |
+| `brushedBrass` + bump | Anisotropic brass · 512×256 | sRGB / Linear | Desk drawer bail pull, lamp hardware, lantern bail, portrait inner brass fillet |
 | `giftWrapA/B`, `filmGrain`, `voxel*` | Procedural surface · 256–512 | sRGB + `bumpFromMap` | Wrapped tree gifts, keepsake & portrait emulsion backing, voxel island blocks |
 
 ---
@@ -364,13 +367,13 @@ All materials strictly use **pure tileable surface textures**—zero illustrativ
 
 ### 6.1 Dormitory Diorama & Vignette Lifecycle (`src/gl/world/Diorama.js`)
 
-`createDiorama()` constructs the unified stage on a `4.3 × 3.34 m` dorm plinth topped with 9 individual wooden floorboards whose UVs are swapped (`(u, v) → (v, u)`) with golden-ratio offsets (`(i * 0.381966) % 1`) so wood grain aligns lengthwise without repetition. The bed (`x ∈ [-1.96, -0.76]`) and desk (`x ∈ [-0.61, +1.29]`) maintain a clean `0.15 m` corridor; the open hollow desk drawer cavity (`0.480 × 0.420 × 0.120 m`, floor centered at Three.js `(0.94, 0.48, 0.56)`) houses the resting digicam without geometric intersection.
+`createDiorama()` constructs the unified stage on a `4.3 × 3.34 m` dorm plinth topped with 9 individual wooden floorboards whose UVs are swapped (`(u, v) → (v, u)`) with golden-ratio offsets (`(i * 0.381966) % 1`) so wood grain aligns lengthwise without repetition. The bed (`x ∈ [-1.96, -0.76]`) and desk (`x ∈ [-0.61, +1.29]`) maintain a clean `0.15 m` corridor; student desk items—the open laptop (`(-0.24, 0.72, -0.60)`), over-ear headphones (`(0.25, 0.72, -0.66)`), takeout carton & mug (`(0.98, 0.72, -0.44)`), and textbook/notebook/pen-cup cluster (`(0.98, 0.72, +0.10)`)—frame the perimeter cleanly around the central vignette stage (`(0.24, 0.72, 0)`), while the open hollow desk drawer cavity (`0.480 × 0.420 × 0.120 m`, floor centered at Three.js `(0.94, 0.48, 0.56)`) houses the resting digicam with ≥115 mm lift clearance.
 
-Each of the six desktop vignettes (`phone`, `exchange1`–`exchange5`) mounts into a dedicated visibility group whose `amount` scalar damps smoothly toward `1` when active and `0` otherwise. Every material inside each vignette automatically participates in opacity fading and the crimson denied-trade recoil pulse (`sin(denialAge * 36)` damped over `0.54 s`). Custom vertex/fragment shader patches animate three organic effects directly on the GPU:
+Each of the five desktop memory vignettes (`exchange1`–`exchange5`) mounts into a dedicated visibility group whose `amount` scalar damps smoothly toward `1` when active and `0` otherwise, participating automatically in opacity fading and the crimson denied-trade recoil pulse (`sin(denialAge * 36)` damped over `0.54 s`). Meanwhile, the sculpted smartphone on the bed quilt (`(-1.34, 0.573, -0.63)`) owns the `dial-phone` 3D anchor and executes dual-burst haptic buzz vibration plus three flat concentric golden ring waves synced to both audio ring bursts. Custom vertex/fragment shader patches animate four organic/electronic effects directly on the GPU:
 
 - **Touch-Reactive Sheer Curtains:** A vertex deformation hook injects sinusoidal pleat sway plus wind pressure sampled from the GPU `TouchField` texture, scaling displacement quadratically down the hanging cloth (`hanging = 1.0 - uv.y`).
 - **Curling Cocoa Scent Ribbons:** Five double-sided strips emerge from the Exchange 2 mug surface, spiraling upward along helical curves perturbed by cursor NDC coordinates and touch-field pressure, softly feathered along both U and V edges.
-- **Scrolling Smartphone Feed:** A fragment injection on the bedside smartphone screen animates procedural scrolling feed cards and text bars that dim cleanly to zero when `lightsOut` activates.
+- **Tri-Mode Bed Smartphone & Student Laptop Screens:** Using mesh-local coordinates normalized via `mapDisplay()` (independent of LSCM atlas chart packing), the bed smartphone transitions seamlessly across Mode 0 (cool scrolling feed), Mode 1 (warm pulsing sponsored ad card in Shot 1), and Mode 2 (sage-gold active call waveform & ring pulse in Shot 2), while the open desk laptop renders a calm study-document screen—both dimming cleanly to zero on `lightsOut`.
 
 ### 6.2 Interactive Champagne Digicam (`src/gl/world/CameraProp.js`)
 
@@ -420,7 +423,7 @@ Every musical chord, ambient room tone, UI click, and physical sound effect in *
 </p>
 
 - **Adaptive Harmonic Progression:** Every `6.4–7.8 s`, `update()` schedules softly staggered voices (each note pairs a pure sine oscillator with a `+0.26%` detuned triangle overtone at `0.22×` amplitude, `0.8 s` attack, `2.3 s` hold, `3.8 s` release) through a `1680 Hz` warm low-pass bus and two short stereo-panned delay reflections (`113 ms` at `-0.68`, `179 ms` at `+0.68`). Chords progress from warm `Fmaj7–Cmaj7` (dorm) → `Dm9–Am7–Fmaj7` (call & early exchanges) → wistful `Bbmaj7–Am7–Em7` (Exchanges 3–4) → a hollow C5 open fifth (`[60, 67]`) in Exchange 5, fading smoothly to silence in the ending as `tradedCount` attenuates ambience gain.
-- **Synthesized Foley Palette:** Filtered noise bursts (`brush()`) and pitch-swept oscillators (`tone()`) produce wooden UI hover/tap ticks (with 4 pitch-detuned variants), dual-layer paper page flips, authentic North American `440 + 480 Hz` telephone ring bursts (band-passed `320–2800 Hz`), two-tone hang-up beeps, stamp thuds paired with bell-like approval chimes (`F4–A4–E5` standard, lower somber `F3–C4–E4` on Exchange 5), digicam shutter click + 3-pulse mechanical gear stutter + falling `394 → 281 Hz` triangle motor whine on attempt 1, and a crisp pull-chain switch snap on Lights Out.
+- **Synthesized Foley Palette:** Filtered noise bursts (`brush()`) and pitch-swept oscillators (`tone()`) produce wooden UI hover/tap ticks (with 4 pitch-detuned variants), dual-layer paper page flips, authentic North American `440 + 480 Hz` telephone ring bursts (band-passed `320–2800 Hz`) layered with a subtle `118 Hz` muffled bed-vibration hum, two-tone hang-up beeps, stamp thuds paired with bell-like approval chimes (`F4–A4–E5` standard, lower somber `F3–C4–E4` on Exchange 5), digicam shutter click + 3-pulse mechanical gear stutter + falling `394 → 281 Hz` triangle motor whine on attempt 1, and a crisp pull-chain switch snap on Lights Out.
 - **Lifecycle Safety:** Context creation defers until the first user gesture (`unlock()`), automatically fades out on window `blur` and restores on `focus`, disconnects finished oscillator envelopes via `onended` to avoid node leaks, and wraps all Web Audio calls in a safe guard against browser autoplay state transitions.
 
 ---
@@ -478,9 +481,9 @@ Copy-Item -LiteralPath 'public/index.html' -Destination 'dist/index.html' -Force
 
 > [!NOTE]
 > **Static Deployment & Verification Summary**
-> - **Deployable Artifact:** `dist/` contains exactly three files—`index.html` (4.9 KB), `assets/main.css` (15.7 KB), and `assets/app.js` (3.43 MB)—ready for direct drag-and-drop upload to Cloudflare Pages, Netlify Drop, or offline archival viewing.
-> - **Geometry & Syntax Checks:** All 12 Sculta assemblies (71 named parts) verified watertight (`WT=ok NM=0`) with LSCM UVs; `node --check dist/assets/app.js` passed with zero syntax warnings.
-> - **Headless Chromium WebGL2 Suite:** Verified all 25 GLSL shader programs compile and link with `0` WebGL/console errors across all 8 story scenes, verified offline `file://` playback with network access blocked, and visually inspected every rendered frame below.
+> - **Deployable Artifact:** `dist/` contains exactly three files—`index.html` (5.3 KB), `assets/main.css` (15.6 KB), and `assets/app.js` (4.99 MB)—ready for direct drag-and-drop upload to Cloudflare Pages, Netlify Drop, or offline archival viewing.
+> - **Geometry & Syntax Checks:** All 15 Sculta assemblies (85 named parts) verified watertight (`WT=ok NM=0`) with LSCM UVs; zero desktop prop overlaps and ≥115 mm digicam lift clearance; `node --check dist/assets/app.js` passed with zero syntax warnings.
+> - **Headless Chromium WebGL2 Suite:** Verified all 25 GLSL shader programs compile and link with `0` WebGL/console errors across all 9 story scenes, verified offline `file://` playback with network access blocked, and visually inspected every rendered frame below.
 
 #### Dependencies, Licenses & Reproducibility Quick-Reference
 
@@ -496,20 +499,20 @@ Copy-Item -LiteralPath 'public/index.html' -Destination 'dist/index.html' -Force
 
 ### 10.2 Final Rendered Scene Verification Gallery (WebGL2 · 1280 × 720)
 
-The eight frames below were captured directly from the compiled production bundle in headless Chromium WebGL2 (UI chrome dimmed to inspect 3D geometry, surface bump lighting, and placement clearance across every scene of the narrative):
+Together with the Scene 1 cover hero, the eight frames below cover Shots 1–8 directly from the compiled production bundle in headless Chromium WebGL2 (UI chrome dimmed to inspect 3D geometry, smartphone ringing waves, college desk placement clearance, and surface bump lighting):
 
 <table>
   <tbody>
     <tr>
       <td width="50%" valign="top">
-        <img src="docs/images/shot0-dorm.jpg" alt="Scene 1 · Christmas Eve (11:41 PM)" width="100%" />
+        <img src="docs/images/shot1-phone-ad.jpg" alt="Scene 2 · The Advertisement (11:44 PM)" width="100%" />
         <br />
-        <sub><strong>Scene 1 · Christmas Eve (11:41 PM)</strong> — Full cut-away dorm wall, window casing, slatted bed, 0.15 m corridor to desk, open drawer tray holding resting digicam, mid-century chair &amp; draped sweater.</sub>
+        <sub><strong>Scene 2 · The Advertisement (11:44 PM)</strong> — Sculpted smartphone resting on the woven quilt displaying the warm sponsored ad card while framing the student laptop, headphones, and lamp in soft bokeh.</sub>
       </td>
       <td width="50%" valign="top">
-        <img src="docs/images/shot1-phone.jpg" alt="Scene 2 · The Advertisement (11:44 PM)" width="100%" />
+        <img src="docs/images/shot2-phone-ring.jpg" alt="Scene 3 · The Call (11:46 PM)" width="100%" />
         <br />
-        <sub><strong>Scene 2 · The Advertisement (11:44 PM)</strong> — Sculpted vintage Bell 500 rotary telephone with glazed stoneware shell, raised cradle forks, coiled cord, and 10-hole brushed brass finger wheel.</sub>
+        <sub><strong>Scene 3 · The Call (11:46 PM)</strong> — Active-call sage-gold waveform screen with haptic buzz vibration and three expanding concentric golden acoustic ring waves radiating directly from the smartphone on the bed.</sub>
       </td>
     </tr>
     <tr>

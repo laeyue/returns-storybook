@@ -1,0 +1,48 @@
+# Aluminum clamshell. The keyboard and screen face the -Y side.
+_key_well = box(0.303,0.113,0.008,at=(0,0.033,0.0158)) | bevel(all,0.0025,segs=2)
+_trackpad = box(0.111,0.057,0.005,at=(0,-0.061,0.0165)) | bevel(all,0.001,segs=2)
+_thumb_notch = box(0.057,0.021,0.010,at=(0,-0.120,0.0158)) | bevel(all,0.004,segs=2)
+laptop_base = box(0.340,0.230,0.015,z0=0)
+  | bevel(all,0.0036,segs=2)
+  | cut(_key_well)
+  | cut(_trackpad)
+  | cut(_thumb_notch)
+  | mat("Warm satin aluminum",color=(0.48,0.46,0.42),metallic=0.67,roughness=0.34)
+  | smooth(35) | unwrap(45, 0.01)
+
+def _key(x,y,w,d) = box(w,d,0.0032,at=(x,y,0.01328)) | bevel(all,0.00055)
+_function_keys = [_key((i-7)*0.0196,0.079,0.016,0.009) for i in range(15)]
+_number_keys = [_key(-0.1375+i*0.021,0.062,0.0175,0.0148) for i in range(13)]
+_upper_keys = [_key(-0.1305+i*0.021,0.042,0.0175,0.0148) for i in range(13)]
+_home_keys = [_key(-0.1255+i*0.021,0.022,0.0175,0.0148) for i in range(12)]
+_lower_keys = [_key(-0.116+i*0.021,0.002,0.0175,0.0148) for i in range(11)]
+_modifiers = [_key(-0.136,-0.016,0.021,0.012),_key(-0.109,-0.016,0.026,0.012),_key(-0.080,-0.016,0.024,0.012),_key(-0.015,-0.016,0.099,0.012),_key(0.050,-0.016,0.024,0.012),_key(0.075,-0.016,0.018,0.012)]
+_arrows = [_key(0.097,-0.018,0.017,0.008),_key(0.119,-0.018,0.017,0.008),_key(0.141,-0.018,0.017,0.008),_key(0.119,-0.009,0.017,0.006)]
+_wide_keys = [_key(0.137,0.062,0.022,0.0148),_key(0.140,0.042,0.016,0.0148),_key(-0.144,0.022,0.011,0.0148),_key(0.132,0.022,0.031,0.0148),_key(-0.137,0.002,0.023,0.0148),_key(0.128,0.002,0.039,0.0136)]
+laptop_keys = union(_function_keys+_number_keys+_upper_keys+_home_keys+_lower_keys+_modifiers+_arrows+_wide_keys)
+  | mat("Charcoal low-profile keycaps",color=(0.039,0.043,0.048),roughness=0.68)
+  | smooth(35) | unwrap(45, 0.01)
+
+_hinge_y = 0.107
+_hinge_z = 0.016
+laptop_hinge = cyl(0.0063,0.291,segs=32,axis=x,at=(0,_hinge_y,_hinge_z))
+  | bevel(all,0.00049)
+  | mat("Graphite clutch hinge",color=(0.078,0.080,0.083),metallic=0.53,roughness=0.36)
+  | smooth(35) | unwrap(45, 0.01)
+
+# A 74-degree rise toward +Y leaves a 106-degree opening over the deck.
+def _raise(part) = part | rot(74,0,0) | move(0,_hinge_y,_hinge_z)
+_display_pocket = box(0.315,0.184,0.010,at=(0,0.105,0.0071))
+_webcam = cyl(0.00225,0.007,segs=20,at=(0,0.204,0.0075))
+_lid_shell = box(0.338,0.214,0.009,at=(0,0.107,0.0020))
+  | bevel(all,0.003,segs=2)
+  | cut(_display_pocket)
+  | cut(_webcam)
+laptop_lid = _raise(_lid_shell)
+  | mat("Brushed aluminum display lid",color=(0.42,0.41,0.39),metallic=0.64,roughness=0.32)
+  | smooth(35) | unwrap(45, 0.01)
+
+_display = box(0.3142,0.1832,0.0030,at=(0,0.105,0.0035))
+laptop_screen = _raise(_display)
+  | mat("Low-glare blue-black display",color=(0.042,0.062,0.092),metallic=0.16,roughness=0.28)
+  | smooth(35) | unwrap(45, 0.01)
