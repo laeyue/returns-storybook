@@ -28,7 +28,7 @@
   <thead>
     <tr>
       <th align="center" width="25%">16 / 99</th>
-      <th align="center" width="25%">28</th>
+      <th align="center" width="25%">33</th>
       <th align="center" width="25%">100%</th>
       <th align="center" width="25%">5.81 MB</th>
     </tr>
@@ -36,7 +36,7 @@
   <tbody>
     <tr>
       <td align="center"><sub>Parametric Sculta <code>.glb</code> assemblies &amp; watertight named mesh parts</sub></td>
-      <td align="center"><sub>Compiled WebGL2 GLSL shader programs (materials, prints, simulation &amp; post)</sub></td>
+      <td align="center"><sub>Compiled WebGL2 GLSL shader programs (materials, prints, Polaroids &amp; post)</sub></td>
       <td align="center"><sub>Procedural Web Audio soundtrack &amp; foley (zero external audio files)</sub></td>
       <td align="center"><sub>Self-contained static <code>dist/</code> bundle with synchronous binary assets</sub></td>
     </tr>
@@ -109,7 +109,7 @@
 
 Rather than presenting the prose as static web pages, the application translates every narrative beat into coupled real-time systems across **3D geometry, surface shading, camera optics, particle atmosphere, harmonic audio, and reader-paced typography**:
 
-- **Progressive Loss Rendered Spatially:** Five floating Polaroid keepsakes orbit the dorm perimeter at the start of the story. Every approved exchange dissolves one keepsake upward into glowing embers, shifts the window fairy lights from warm amber toward cold winter blue, dims the bedside lamp, and reduces the chordal density of the Web Audio score.
+- **Progressive Loss Rendered Spatially:** Five Polaroid keepsakes with miniature procedural memory thumbnails hang along the window fairy-light cable on wooden clothespins. Every approved exchange unclips one Polaroid upward into glowing embers—leaving its empty clothespin on the wire—shifts the fairy lights from warm amber toward cold winter blue, dims the bedside lamp, and reduces the chordal density of the Web Audio score.
 - **Physicalized Narrative Mechanics:** Denied trades trigger a synchronized UI shake, camera recoil impulse, crimson emissive pulse on the active 3D vignette, and a muted stamp thud. The third exchange manipulates the depth-of-field bokeh blur bias (`slipFocus` → `settleBlurry`) while scattering floating paper scraps as the narrator's childhood memory slips out of focus. The fifth exchange slows local world time to `0.14×` once armed for final confirmation.
 - **Tactile Epilogue Interaction:** In Scene 9, the vintage champagne digital camera lifts smoothly out of the open wooden desk drawer into hero framing. Clicking its projected 3D power-button hotspot produces two distinct hardware reactions: a brief lens-barrel extension stutter with a failing red LED flash and strained motor whine on attempt 1, followed by a dead body shudder and dry click on attempt 2. Flipping the bedside lamp off transitions the entire room into near-dark moonlight with 35 slow-drifting motes and total acoustic stillness.
 - **Zero-Server Offline Architecture:** Every asset—16 parametric `.glb` models, 4 seamless `.jpg` surface textures, 24 procedural textures, synthesized audio, and all dependencies—compiles into three static files under `dist/` that open directly via `file://` without CORS errors or host servers, while also deploying cleanly to static CDNs such as Cloudflare Pages.
@@ -152,7 +152,7 @@ returns-storybook/
 │   ├── index.html                            # 5.3 KB
 │   └── assets/
 │       ├── app.js                            # 5.81 MB (classic IIFE + assets)
-│       └── main.css                          # 15.6 KB
+│       └── main.css                          # 16.8 KB
 └── src/
     ├── main.js                               # StoryDirector & rAF entry
     ├── core/                                 # state, signals, math
@@ -171,15 +171,15 @@ returns-storybook/
 | :--- | ---: | ---: | :--- |
 | `src/main.js` | 1 | 349 | Lifecycle, input, GSAP choreography |
 | `src/core/` | 3 | 133 | Reactive store, signals, math utilities |
-| `src/data/` | 1 | 310 | Verbatim 9-shot story & shot grades |
-| `src/gl/` (core + cam) | 6 | 810 | Renderer, IBL probes, GLSL, camera rig |
+| `src/data/` | 1 | 319 | Verbatim 9-shot story, grades & mobile cams |
+| `src/gl/` (core + cam) | 6 | 838 | Renderer, IBL probes, GLSL, responsive rig |
 | `src/gl/post/` | 4 | 651 | Bokeh DoF, 5-level bloom, iris grade |
-| `src/gl/world/` | 6 | 1,592 | GLB loader, diorama, digicam, touch, motes |
+| `src/gl/world/` | 6 | 1,701 | GLB loader, diorama, digicam, touch, motes |
 | `src/audio/` | 1 | 367 | Procedural score, room air, foley |
-| `src/ui/` | 10 | 697 | Deck, hotspots, goo CTA, receipt, modal |
-| `src/styles/` & `public/` | 2 | 437 | Editorial stylesheet & HTML shell |
+| `src/ui/` | 10 | 699 | Deck, hotspots, goo CTA, receipt, modal |
+| `src/styles/` & `public/` | 2 | 465 | Responsive editorial stylesheet & shell |
 | `src/assets/sculta/` | 16 | 675 | Declarative CAD scripts for 99 parts |
-| **Total Codebase** | **50** | **6,021** | **+ 16 binary GLBs & 4 surface JPEGs** |
+| **Total Codebase** | **50** | **6,197** | **+ 16 binary GLBs & 4 surface JPEGs** |
 
 ---
 
@@ -374,7 +374,7 @@ Each of the five desktop memory vignettes (`exchange1`–`exchange5`) mounts int
 
 - **Touch-Reactive Sheer Curtains:** A vertex deformation hook injects sinusoidal pleat sway plus wind pressure sampled from the GPU `TouchField` texture, scaling displacement quadratically down the hanging cloth (`hanging = 1.0 - uv.y`).
 - **Curling Cocoa Scent Ribbons:** Five double-sided strips emerge from the Exchange 2 mug surface, spiraling upward along helical curves perturbed by cursor NDC coordinates and touch-field pressure, softly feathered along both U and V edges.
-- **Matte Procedural Wall Art Prints:** A custom `print()` material patches `createStorybookMaterial` over `kraftPaper` bump using mesh-local `(z, y)` coordinates and `fwidth`-antialiased edges to render the twilight crescent-moon poster, dusk layered-hills landscape, and taped mini-poster with zero emissive glare.
+- **Matte Wall Prints & Clipped Fairy-Light Polaroids:** Custom matte GLSL shaders over `kraftPaper` and `filmGrain` render both the left-wall prints (twilight moon, dusk hills, taped mini-poster) and five Polaroids clipped between fairy-light bulbs on miniature oak clothespins (birthday candle, friends' dusk hangout, summer ocean, game night, dorm window)—swaying from their clips until each trade releases one into embers, leaving its empty clothespin on the cable.
 - **Tri-Mode Bed Smartphone & Student Laptop Screens:** Using mesh-local coordinates normalized via `mapDisplay()` (independent of LSCM atlas chart packing), the bed smartphone transitions seamlessly across Mode 0 (cool scrolling feed), Mode 1 (warm pulsing sponsored ad card in Shot 1), and Mode 2 (sage-gold active call waveform & ring pulse in Shot 2), while the open desk laptop renders a calm study-document screen—both dimming cleanly to zero on `lightsOut`.
 
 ### 6.2 Interactive Champagne Digicam (`src/gl/world/CameraProp.js`)
@@ -396,7 +396,7 @@ Each of the five desktop memory vignettes (`exchange1`–`exchange5`) mounts int
 `CameraRig.js` interpolates shot position, look target, and FOV smoothly with frame-independent damping (`λ = 8`), adding three layered cinematic motions when reduced motion is inactive:
 
 1. **Shot-Transition Dolly Zoom:** Each scene change injects a `+13°` FOV spike (`dollyFovOffset`) that relaxes back toward `0` while translating the camera along its local Z axis by `zOffset = d · (tan(fov_base / 2) / tan(fov / 2) − 1)`, preserving subject framing while briefly compressing perspective—and exporting `cameraDollyZoomZOffset` to keep the Bokeh focal plane locked onto the active prop.
-2. **Pointer Orbit Parallax & Brownian Drift:** Pivots subtly around an orbit point proportional to `orbitDistance` in response to cursor movement, layered with 4-octave fractal Brownian camera breathing (`BrownianMotion.js`) and a damped `0.35 s` recoil impulse on denied exchanges.
+2. **Pointer Orbit Parallax, Brownian Drift & Portrait Framing:** Pivots subtly around an orbit point proportional to `orbitDistance` in response to cursor movement, layered with 4-octave fractal Brownian camera breathing (`BrownianMotion.js`) and a damped `0.35 s` recoil impulse on denied exchanges. Across narrow viewports (`aspect ≤ 0.72 → 1.15`), the rig smoothly blends toward authored `mobileCamera` poses and updates `bokehFocusDistance` on resize so portrait phones keep every 3D subject and hotspot sharp above the bottom reading tray without altering 16:9 desktop framing.
 
 ### 7.2 Three-Stage Post-Processing Chain (`src/gl/post/`)
 
@@ -483,9 +483,9 @@ Copy-Item -LiteralPath 'public/index.html' -Destination 'dist/index.html' -Force
 
 > [!NOTE]
 > **Static Deployment & Verification Summary**
-> - **Deployable Artifact:** `dist/` contains exactly three files—`index.html` (5.3 KB), `assets/main.css` (15.6 KB), and `assets/app.js` (5.81 MB)—ready for direct drag-and-drop upload to Cloudflare Pages, Netlify Drop, or offline archival viewing.
-> - **Geometry & Clearance Checks:** All 16 Sculta assemblies (99 named parts, 122 primitives) verified watertight (`WT=ok NM=0`) with LSCM UVs; zero unintended overlaps (desk props ≥65.7 mm, furniture ≥120 mm, keepsakes ≥370.3 mm, 1,001-step digicam lift ≥57.4 mm); `node --check dist/assets/app.js` passed with zero syntax warnings.
-> - **Headless Chromium WebGL2 Suite:** Verified all 28 GLSL shader programs compile and link with `0` WebGL/console errors across all 9 story scenes, verified offline `file://` playback with zero external requests, verified all three hotspots project right of the reading column, and visually inspected every rendered frame below.
+> - **Deployable Artifact:** `dist/` contains exactly three files—`index.html` (5.3 KB), `assets/main.css` (16.8 KB), and `assets/app.js` (5.81 MB)—ready for direct drag-and-drop upload to Cloudflare Pages, Netlify Drop, or offline archival viewing.
+> - **Geometry & Clearance Checks:** All 16 Sculta assemblies (99 named parts, 122 primitives) verified watertight (`WT=ok NM=0`) with LSCM UVs; zero unintended overlaps (desk props ≥65.7 mm, furniture ≥120 mm, fairy-light Polaroids clear of bulbs/curtains/vignettes, 1,001-step digicam lift ≥57.4 mm); `node --check dist/assets/app.js` passed with zero syntax warnings.
+> - **Headless Chromium WebGL2 Suite:** Verified all 33 GLSL shader programs compile and link with `0` WebGL/console errors across all 9 story scenes on desktop (`1280×720`), mobile portrait (`390×844` & `360×640`), and offline `file://` (zero external requests), with all three hotspots cleanly clear of UI on every viewport.
 
 #### Dependencies, Licenses & Reproducibility Quick-Reference
 

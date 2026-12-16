@@ -25,10 +25,87 @@ const WARM_LIGHT = new THREE.Color('#ffc078');
 const COLD_LIGHT = new THREE.Color('#648ace');
 const SAGE_LIGHT = new THREE.Color('#a7c4a0');
 const DENIED = new THREE.Color('#d77757');
-const KEEP_POSITIONS = [
-  [-1.30, 2.28, -0.19], [1.65, 2.28, -0.78], [-0.54, 2.42, -0.70],
-  [1.12, 2.39, 0.06], [-0.42, 2.31, 0.31],
-];
+const KEEPSAKE_X = [-0.763, -0.382, 0, 0.382, 0.763];
+const PHOTO_CENTER_Y = -0.111;
+const PHOTO_CENTER_Z = 0.047;
+const cableHeight = (x) => 2.28 - 0.12 * (1 - (x / 1.24) ** 2);
+
+const MEMORY_PRINT = /* glsl */ `
+  uniform int u_memory;
+
+  float oval(vec2 p, vec2 center, vec2 radius, float softness) {
+    return 1.0 - smoothstep(1.0 - softness, 1.0, length((p - center) / radius));
+  }
+
+  float printRect(vec2 p, vec2 center, vec2 halfSize, float radius) {
+    vec2 q = abs(p - center) - halfSize + radius;
+    float edge = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - radius;
+    return 1.0 - smoothstep(-0.012, 0.007, edge);
+  }
+
+  vec3 memoryPrint(vec2 p) {
+    vec3 ink;
+    if (u_memory == 0) {
+      ink = mix(vec3(0.57, 0.37, 0.35), vec3(0.28, 0.24, 0.32), p.y);
+      float halo = oval(p, vec2(0.52, 0.67), vec2(0.31, 0.33), 1.0);
+      ink = mix(ink, vec3(0.98, 0.65, 0.36), halo * 0.65);
+      ink *= mix(0.72, 1.0, smoothstep(0.19, 0.23, p.y));
+      ink = mix(ink, vec3(0.27, 0.17, 0.19), printRect(p, vec2(0.51, 0.31), vec2(0.26, 0.115), 0.028));
+      ink = mix(ink, vec3(0.76, 0.52, 0.43), oval(p, vec2(0.51, 0.414), vec2(0.26, 0.047), 0.23));
+      ink = mix(ink, vec3(0.85, 0.68, 0.49), printRect(p, vec2(0.52, 0.51), vec2(0.018, 0.092), 0.006));
+      ink = mix(ink, vec3(1.0, 0.83, 0.54), oval(p, vec2(0.525, 0.659), vec2(0.037, 0.062), 0.36));
+    } else if (u_memory == 1) {
+      ink = mix(vec3(0.91, 0.67, 0.39), vec3(0.57, 0.37, 0.41), p.y);
+      ink = mix(ink, vec3(0.99, 0.83, 0.57), oval(p, vec2(0.73, 0.60), vec2(0.125), 0.14));
+      float ridge = 0.27 + 0.10 * sin(p.x * 5.0 + 1.0) + 0.027 * sin(p.x * 17.0);
+      ink = mix(vec3(0.36, 0.35, 0.33), ink, smoothstep(ridge - 0.018, ridge + 0.018, p.y));
+      float ground = 0.17 + 0.06 * cos(p.x * 5.0 - 1.0);
+      float crowd = 1.0 - smoothstep(ground - 0.012, ground + 0.012, p.y);
+      for (int j = 0; j < 4; ++j) {
+        float x = 0.24 + 0.157 * float(j);
+        float y = 0.42 + 0.045 * sin(float(j) * 2.2);
+        crowd = max(crowd, oval(p, vec2(x, y), vec2(0.041, 0.048), 0.25));
+        crowd = max(crowd, oval(p, vec2(x, y - 0.14), vec2(0.066, 0.121), 0.19));
+      }
+      ink = mix(ink, vec3(0.25, 0.23, 0.24), crowd);
+    } else if (u_memory == 2) {
+      ink = mix(vec3(0.91, 0.59, 0.43), vec3(0.79, 0.49, 0.51), p.y);
+      ink = mix(ink, vec3(1.0, 0.87, 0.63), oval(p, vec2(0.59, 0.59), vec2(0.16), 0.11));
+      float wave = sin(p.x * 16.0 + p.y * 13.0) * 0.009;
+      vec3 sea = mix(vec3(0.25, 0.43, 0.46), vec3(0.58, 0.65, 0.61), p.y * 2.0);
+      sea += 0.042 * sin((p.y + wave) * 115.0);
+      sea += vec3(0.15, 0.095, 0.035) * oval(p, vec2(0.59, 0.44), vec2(0.25, 0.27), 0.9);
+      ink = mix(sea, ink, smoothstep(0.431, 0.45, p.y + wave * 0.3));
+    } else if (u_memory == 3) {
+      ink = mix(vec3(0.29, 0.33, 0.45), vec3(0.17, 0.20, 0.34), p.y);
+      for (int j = 0; j < 11; ++j) {
+        float k = float(j);
+        vec2 star = vec2(0.08 + 0.84 * fract(k * 0.618 + 0.22), 0.57 + 0.34 * fract(k * 0.437 + 0.12));
+        ink = mix(ink, vec3(0.78, 0.79, 0.75), oval(p, star, vec2(0.017), 0.65) * 0.76);
+      }
+      ink = mix(ink, vec3(0.13, 0.16, 0.24), printRect(p, vec2(0.50, 0.29), vec2(0.33, 0.19), 0.037));
+      ink = mix(ink, vec3(0.60, 0.70, 0.56), printRect(p, vec2(0.50, 0.30), vec2(0.29, 0.144), 0.027));
+      ink = mix(ink, vec3(0.40, 0.53, 0.49), printRect(p, vec2(0.38, 0.30), vec2(0.134, 0.105), 0.019));
+      ink *= mix(0.65, 1.0, smoothstep(0.085, 0.115, p.y));
+    } else {
+      ink = mix(vec3(0.64, 0.45, 0.46), vec3(0.27, 0.32, 0.47), p.y);
+      float moon = oval(p, vec2(0.69, 0.72), vec2(0.126), 0.15)
+        * (1.0 - oval(p, vec2(0.738, 0.767), vec2(0.114), 0.17));
+      ink = mix(ink, vec3(0.88, 0.83, 0.68), moon);
+      for (int j = 0; j < 9; ++j) {
+        float k = float(j);
+        vec2 light = vec2(0.1 + k * 0.1, 0.19 + 0.11 * fract(k * 0.411));
+        ink = mix(ink, vec3(0.93, 0.68, 0.41), oval(p, light, vec2(0.024, 0.016), 0.67));
+      }
+      float frame = max(printRect(p, vec2(0.45, 0.5), vec2(0.022, 0.50), 0.005),
+        printRect(p, vec2(0.5, 0.37), vec2(0.50, 0.026), 0.005));
+      frame = max(frame, 1.0 - printRect(p, vec2(0.5), vec2(0.446, 0.445), 0.035));
+      ink = mix(ink, vec3(0.22, 0.20, 0.26), frame);
+    }
+    float falloff = smoothstep(0.20, 0.71, length(p - 0.5));
+    return pow(ink * (1.0 - 0.23 * falloff), vec3(2.2));
+  }
+`;
 const STAGE_X = 0.94;
 const STAGE_Z = -1.42;
 const TAU = Math.PI * 2;
@@ -236,7 +313,7 @@ export function createDiorama(scene, envUniforms, touchField, options = {}) {
   const cable = [];
   for (let i = 0; i < 14; i++) {
     const x = lerp(-1.24, 1.24, i / 13);
-    const y = 2.28 - 0.12 * (1 - (x / 1.24) ** 2) - 0.012 * Math.cos(i * 0.85);
+    const y = cableHeight(x);
     cable.push([x, y, 0.27]);
     cylinder(window, dark, x, y - 0.019, 0.28, 0.025, 0.023, 0.028, 12);
     const glow = paint('#514536', { emissive: WARM_LIGHT, emissiveIntensity: 2.5 });
@@ -453,17 +530,38 @@ export function createDiorama(scene, envUniforms, touchField, options = {}) {
     hp_yokes: wire, hp_cushions: paint('#4f5059', leather),
   }, [0.44, 0.72, -1.16], -0.35);
 
-  const keepsakes = KEEP_POSITIONS.map(([x, y, z], index) => {
-    const holder = makeGroup(group, x, y, z);
-    const card = paint('#ebcbb1', { ...kraft, emissive: '#c88e53', emissiveIntensity: 0.22 });
-    const film = paint(['#dcae97', '#dbc197', '#baa1ae', '#afba9a', '#ad91ac'][index], {
-      map: textures.filmGrain, emissive: '#cf9051', emissiveIntensity: 0.18, emissiveFromMap: true,
-    });
-    box(holder, card, 0, 0, 0, 0.287, 0.343, 0.017, 0.01);
-    mesh(holder, new THREE.PlaneGeometry(0.242, 0.245), film, 0, 0.027, 0.010);
-    const pin = paint('#c6945f', { emissive: '#ffbb62', emissiveIntensity: 1.1 });
-    bulb(holder, pin, 0, 0.18, 0.009, 0.013);
-    return { holder, materials: [card, film, pin], x, y, z, age: Infinity };
+  const slat = new RoundedBoxGeometry(0.027, 0.070, 0.010, 2, 0.003);
+  const slatVertices = slat.attributes.position;
+  for (let i = 0; i < slatVertices.count; i++) {
+    const along = slatVertices.getY(i) / 0.070 + 0.5;
+    slatVertices.setX(i, slatVertices.getX(i) * lerp(0.63, 1, along));
+    slatVertices.setZ(i, slatVertices.getZ(i) + 0.013 * Math.max(0, 1 - 2 * along));
+  }
+  slat.computeVertexNormals();
+  const keepsakes = KEEPSAKE_X.map((x, index) => {
+    const y = cableHeight(x);
+    const z = 0.272;
+    const pin = makeGroup(window, x, y, z);
+    pin.name = `Clothespin ${index + 1}`;
+    // The upper jaws reach the wire and the lower jaws hold the card ahead of the bulbs.
+    mesh(pin, slat, timber, 0, 0.003, 0.005).rotation.x = -0.92;
+    mesh(pin, slat, timber, 0, 0.004, 0.025).rotation.x = -0.85;
+    cylinder(pin, bronze, 0, 0.008, 0.014, 0.008, 0.008, 0.030, 12).rotation.z = Math.PI / 2;
+
+    const holder = makeGroup(window, x, y, z);
+    holder.name = `Polaroid ${index + 1}`;
+    const card = paint('#f0e4d2', { ...kraft, specStrength: 0.06 });
+    const film = paint('#ffffff', { map: textures.filmGrain, specStrength: 0.02 });
+    film.uniforms.u_memory = { value: index };
+    film.fragmentShader = MEMORY_PRINT + film.fragmentShader.replace('vec3 albedo = paint.rgb;', `
+      vec3 albedo = memoryPrint(v_uv) * mix(0.76, 1.07, storybookLuminance(paint.rgb));
+      paint.a *= printRect(v_uv, vec2(0.5), vec2(0.5), 0.035);
+    `);
+    // The print stays transparent at its rounded corners, including at full opacity.
+    film.userData.alwaysTransparent = true;
+    box(holder, card, 0, PHOTO_CENTER_Y, PHOTO_CENTER_Z, 0.184, 0.222, 0.008, 0.004);
+    mesh(holder, new THREE.PlaneGeometry(0.156, 0.158), film, 0, PHOTO_CENTER_Y + 0.017, PHOTO_CENTER_Z + 0.0046);
+    return { holder, materials: [card, film], x, y, z, age: Infinity };
   });
 
   const vignettes = {};
@@ -611,7 +709,10 @@ export function createDiorama(scene, envUniforms, touchField, options = {}) {
     keepsake.age = 0;
     if (count === 4) voiceAge = 0;
     if (isFinal) armed = true;
-    if (typeof onBurst === 'function') onBurst(keepsake.holder.getWorldPosition(scratch), '#ffc079');
+    if (typeof onBurst === 'function') {
+      scratch.set(0, PHOTO_CENTER_Y, PHOTO_CENTER_Z + 0.0046);
+      onBurst(keepsake.holder.localToWorld(scratch), '#ffc079');
+    }
   }
 
   function getAnchorWorldPosition(anchorId, outVec) {
@@ -717,9 +818,14 @@ export function createDiorama(scene, envUniforms, touchField, options = {}) {
       const alpha = (1 - dissolve) * roomLight;
       holder.visible = alpha > 0.006;
       if (!holder.visible) return;
-      holder.position.set(x, y + Math.sin(local * 1.16 + i) * 0.056 * lite + dissolve * 0.64 * lite, z);
-      holder.rotation.set(-0.11, -0.22 + i * 0.12, (i % 2 ? 0.105 : -0.105) + Math.sin(local + i) * 0.055 * lite);
-      holder.scale.setScalar(1 - dissolve * 0.21);
+      holder.position.set(x, y + dissolve * 0.34 * lite, z + dissolve * 0.14 * lite);
+      const restTilt = i % 2 ? 0.033 : -0.038;
+      holder.rotation.set(
+        (Math.sin(local * 0.8 + i) * 0.018 - dissolve * 0.18) * lite,
+        dissolve * 0.15 * lite,
+        restTilt + (Math.sin(local * 1.05 + i * 1.7) * 0.028 + dissolve * 0.24) * lite,
+      );
+      holder.scale.setScalar(1 - dissolve * 0.18);
       for (const mat of materials) setOpacity(mat, alpha);
     });
 
