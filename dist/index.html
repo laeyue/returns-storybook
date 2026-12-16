@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1b1719">
+  <title>Returns</title>
+  <link rel="stylesheet" href="./assets/main.css">
+  <script defer src="./assets/app.js"></script>
+</head>
+<body>
+  <canvas id="app" aria-hidden="true"></canvas>
+  <svg class="svg-defs" aria-hidden="true" width="0" height="0"><defs>
+    <filter id="goo"><feGaussianBlur in="SourceGraphic" stdDeviation="5" result="blur"/>
+      <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 19 -8"/>
+    </filter>
+  </defs></svg>
+  <main id="story" aria-label="Story" hidden>
+    <div class="reading-column">
+      <div id="story-deck" role="log" aria-label="Story text" aria-relevant="additions"></div>
+      <div id="story-interactive"></div>
+    </div>
+    <button id="story-advance" class="ink" hidden>Continue</button>
+    <button id="story-hotspot" hidden>
+      <span class="hotspot-disc"></span>
+      <svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="25" fill="none" stroke="currentColor" stroke-dasharray="2 4 6 8"/></svg>
+      <span class="hotspot-caption"></span>
+    </button>
+    <aside id="return-slip-drawer" aria-labelledby="slip-title" hidden>
+      <button id="slip-close" class="close" aria-label="Close return slip">×</button>
+      <h2 id="slip-title">Return slip</h2>
+      <h3>Exchanges</h3><ol id="slip-trades" class="receipt-list"></ol>
+      <h3>Transcript</h3><div id="slip-transcript"></div>
+    </aside>
+  </main>
+  <header class="chrome-top" hidden>
+    <div class="chrome-time">DEC 24 · <span id="hud-clock">11:41 PM</span> <span id="hud-call" hidden></span></div>
+    <nav aria-label="Story controls">
+      <button id="btn-slip" class="ink" aria-controls="return-slip-drawer" aria-expanded="false">RETURN SLIP · 0/5</button>
+      <button id="btn-audio" class="ink" aria-pressed="true">AUDIO ON</button>
+      <button id="btn-quality" class="ink" aria-pressed="true">3D HIGH</button>
+      <button id="btn-about" class="ink" aria-haspopup="dialog">ABOUT</button>
+    </nav>
+  </header>
+  <footer class="chrome-bottom" hidden><div id="progress-dots" aria-label="Scene progress"></div><span id="keyboard-hint">Click or Space to continue</span></footer>
+  <section id="intro" class="cover" aria-labelledby="cover-title" hidden>
+    <div id="intro-dust" aria-hidden="true"></div>
+    <div class="cover-copy">
+      <p class="cover-date">Christmas Eve · An Interactive Piece</p>
+      <h1 id="cover-title" data-split="word">Returns</h1>
+      <div id="intro-open"></div>
+    </div>
+  </section>
+  <section id="ending" aria-labelledby="ending-title" hidden>
+    <article class="receipt">
+      <p class="receipt-date">DEC 25 · 12:00 AM</p>
+      <h2 id="ending-title">Return Receipt</h2>
+      <ol id="receipt-trades" class="receipt-list"></ol>
+      <button id="copy-receipt" class="ink">COPY RECEIPT</button>
+      <span id="receipt-toast" role="status"></span>
+    </article>
+    <button id="ending-about" aria-label="About" aria-haspopup="dialog">✦</button>
+    <div id="ending-restart"></div>
+  </section>
+  <dialog id="about" aria-labelledby="about-title">
+    <div class="postcard">
+      <button id="about-close" class="close" aria-label="Close about">×</button>
+      <h2 id="about-title">About Returns</h2>
+      <div class="about-tabs" role="group" aria-label="About sections"><button id="about-what" aria-pressed="true">What</button><button id="about-credits" aria-pressed="false">Credits</button></div>
+      <div id="about-note">
+        <p class="about-subtitle">Final Project Digital Artifact</p>
+        <p>On Christmas Eve, alone in her dorm, a twenty-two-year-old dials a number that promises to take something back.</p>
+        <p><i>Returns</i> asks what an ordinary afternoon is worth once it has become the last one of its kind.</p>
+      </div>
+      <div id="about-colophon" hidden>
+        <p class="about-credit-heading">Created by</p>
+        <ul class="about-credits-list">
+          <li>Kiershey A. Ali</li>
+          <li>Janna Wayne B. Cristino</li>
+          <li>Mohammad Shaquelle D. Marmay</li>
+          <li>Julmar M. Dimasindel</li>
+        </ul>
+        <p>Built with Three.js, GSAP and esbuild. The diorama and interface artwork were made for this story.</p>
+        <p>The music, room tone and sound effects are synthesized in the browser with the Web Audio API.</p>
+      </div>
+    </div>
+  </dialog>
+  <div id="preloader" aria-label="Opening Returns">
+    <svg class="loader-phone" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+      <path d="M23 92Q19 91 21 84L30 59Q32 53 39 51L81 51Q89 53 91 59L99 85Q101 93 95 93Z M23 41Q26 24 59 24Q92 24 97 40L96 49Q94 52 90 50L78 45Q76 43 78 37Q59 31 42 37Q44 44 40 46L29 50Q23 52 23 46Z"/>
+      <circle cx="60" cy="70" r="15" stroke-dasharray="2 3"/><circle cx="60" cy="70" r="10"/>
+      <path class="loader-hand" d="M60 62V70l5 3"/>
+    </svg>
+    <span id="preloader-percent" aria-hidden="true">0%</span>
+    <div class="loader-rail"><div id="preloader-bar"></div></div>
+  </div>
+  <div id="custom-cursor" aria-hidden="true"></div>
+</body>
+</html>

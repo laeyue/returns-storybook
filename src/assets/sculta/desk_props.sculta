@@ -1,0 +1,25 @@
+# Open oyster-pail carton and glazed dorm mug.
+def rect(w,d) = [(-w,-d),(w,-d),(w,d),(-w,d)]
+_pail = loft([(0,rect(0.049,0.043)),(0.009,rect(0.052,0.046)),(0.105,rect(0.070,0.062))],segs=8)
+  | shell(0.006,open_top=true)
+# Each flap shares a narrow fold with the rim.
+_front = sheet([[(-0.066,-0.059,0.099),(0,-0.060,0.100),(0.066,-0.059,0.099)],[(-0.033,-0.079,0.128),(0,-0.090,0.144),(0.032,-0.080,0.128)]],t=0.005)
+_back = _front | rot(0,0,180)
+_right = sheet([[(0.066,-0.059,0.099),(0.067,0,0.100),(0.066,0.059,0.099)],[(0.084,-0.029,0.123),(0.097,0.004,0.142),(0.083,0.029,0.123)]],t=0.005)
+_left = _right | rot(0,0,180)
+carton_body = union([_pail,_front,_back,_right,_left])
+  | mat("Unbleached paperboard",color=(0.92,0.85,0.69),roughness=0.83)
+  | smooth(35) | unwrap(45, 0.01)
+carton_interior = loft([(0.005,rect(0.041,0.035)),(0.043,rect(0.047,0.041)),(0.051,[(-0.051,-0.040),(0.045,-0.043),(0.051,0.036),(-0.045,0.041)])],segs=8)
+  | mat("Takeout filling",color=(0.34,0.22,0.13),roughness=0.91)
+  | smooth(35) | unwrap(45, 0.01)
+def stick(x,y,z,x2,y2,z2) = sweep([(0.0034*cos(i*pi/4),0.0034*sin(i*pi/4)) for i in range(8)],[(x,y,z),(x2,y2,z2)],scale_end=0.48)
+chopsticks = union([stick(-0.096,-0.085,0.114,0.103,0.077,0.106),stick(-0.100,-0.066,0.115,0.099,0.091,0.105)])
+  | mat("Bamboo chopsticks",color=(0.67,0.43,0.21),roughness=0.55)
+  | smooth(35) | unwrap(45, 0.01)
+_cup = revolve([(0,0),(0.039,0),(0.044,0.003),(0.048,0.013),(0.053,0.034),(0.055,0.104),(0.057,0.112),(0.056,0.117),(0.052,0.119),(0.048,0.117),(0.047,0.111),(0.046,0.034),(0.042,0.020),(0.033,0.014),(0,0.014)],segs=18)
+_handle = sweep([(0.007*cos(i*pi/4),0.006*sin(i*pi/4)) for i in range(8)],bezier([(-0.051,0,0.096),(-0.119,0,0.119),(-0.101,0,0.030),(-0.050,0,0.036)],segs=10))
+desk_mug = _cup | add(_handle) | move(-0.36,-0.06,0)
+  | mat("Speckled teal stoneware",color=(0.36,0.55,0.53),roughness=0.31)
+  | smooth(35) | unwrap(45, 0.01)
+

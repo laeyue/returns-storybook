@@ -1,0 +1,44 @@
+# Dial local +Z points out of the 50-degree fascia.
+def corners(w,front,back,c) = [(-w+c,front),(w-c,front),(w,front+c),(w,back-c),(w-c,back),(-w+c,back),(-w,back-c),(-w,front+c)]
+def dial(m,h) = m | move(0,0,h) | rot(50,0,0) | move(0,-0.130,0.133)
+_fascia = loft([(0.010,corners(0.260,-0.224,0.232,0.027)),(0.025,corners(0.270,-0.221,0.237,0.028)),(0.221,corners(0.244,-0.057,0.189,0.032)),(0.226,corners(0.240,-0.049,0.185,0.033))],segs=24)
+_cradles = [box(0.077,0.124,0.056,at=(x,0.102,0.238)) | bevel(all,0.012) | cut(cyl(0.045,0.092,segs=16,axis="x",at=(x,0.102,0.297))) for x in [-0.189,0.189]]
+_feet = [cyl(0.026,0.015,segs=10,at=(x,y,0.0075)) for (x,y) in [(-0.201,-0.161),(-0.201,0.166),(0.201,-0.161),(0.201,0.166)]]
+phone_body = union([_fascia]+_cradles+_feet)
+  | cut(dial(cyl(0.123,0.034,segs=30),0.006))
+  | decimate(ratio=0.68)
+  | mat("Oxblood Bakelite",color=(0.42,0.095,0.087),roughness=0.31)
+  | smooth(35) | unwrap(45, 0.01)
+dial_plate = dial(revolve([(0,0),(0.119,0),(0.122,0.004),(0.116,0.013),(0.111,0.009),(0,0.009)],segs=24),-0.012)
+  | mat("Aged dial enamel",color=(0.78,0.67,0.47),metallic=0.23,roughness=0.42)
+  | smooth(35) | unwrap(45, 0.01)
+_wheel = revolve([(0,0),(0.109,0),(0.115,0.003),(0.115,0.009),(0.112,0.012),(0.046,0.012),(0.042,0.016),(0,0.016)],segs=30)
+  | cut(cyl(0.0175,0.048,segs=10),at=[(0.084*cos(0.44+i*0.554),0.084*sin(0.44+i*0.554),0.008) for i in range(10)])
+dial_wheel = dial(_wheel,0.000)
+  | mat("Brushed brass finger wheel",color=(0.69,0.52,0.30),metallic=0.65,roughness=0.32)
+  | pivot((0,-0.130,0.133)) | smooth(35) | unwrap(45, 0.01)
+_stop = sweep([(0.005*cos(i*pi/4),0.005*sin(i*pi/3.2)) for i in range(8)],bezier([(0.118,-0.028,-0.015),(0.127,-0.050,0.029),(0.106,-0.069,0.029),(0.080,-0.071,0.025)],segs=10))
+dial_stop = dial(_stop,0)
+  | mat("Finger stop bronze",color=(0.50,0.36,0.20),metallic=0.65)
+  | smooth(35) | unwrap(45, 0.01)
+_handle = sweep([(0.032*cos(i*pi/4),0.022*sin(i*pi/3.2)) for i in range(8)],bezier([(-0.207,0.102,0.288),(-0.117,0.105,0.330),(0.117,0.105,0.330),(0.207,0.102,0.288)],segs=12))
+_cups = [revolve([(0,0.247),(0.056,0.247),(0.062,0.253),(0.064,0.263),(0.059,0.274),(0.045,0.289),(0.029,0.306),(0.017,0.313),(0,0.313)],segs=14) | move(x,0.102,0) for x in [-0.204,0.204]]
+handset = union([_handle]+_cups)
+  | mat("Polished red handset",color=(0.48,0.115,0.10),roughness=0.29)
+  | smooth(35) | unwrap(45, 0.01)
+def cap(x) = revolve([(0,0.241),(0.045,0.241),(0.055,0.245),(0.056,0.250),(0,0.250)],segs=14)
+  | cut(cyl(0.0048,0.024,segs=6),at=[(0.021*cos(i*pi/3),0.021*sin(i*pi/3),0.245) for i in range(6)])
+  | move(x,0.102,0)
+handset_caps = union([cap(-0.204),cap(0.204)])
+  | decimate(ratio=0.68)
+  | mat("Receiver grilles",color=(0.22,0.10,0.09),roughness=0.40)
+  | smooth(35) | unwrap(45, 0.01)
+def cord_path(i) = (-0.263-0.048*sin(pi*i/64)+0.009*cos(i*pi/3.2),0.172-0.00339*i,0.021+0.052*(1-i/64)*(1-i/64)+0.009*sin(i*pi/3.2))
+cord = sweep([(0.0032*cos(i*2*pi/5),0.0032*sin(i*2*pi/5)) for i in range(5)],[(-0.246,0.172,0.075)]+[cord_path(i) for i in range(65)])
+  | mat("Coiled rubber",color=(0.245,0.078,0.066),roughness=0.76)
+  | smooth(35) | unwrap(45, 0.01)
+
+
+
+
+

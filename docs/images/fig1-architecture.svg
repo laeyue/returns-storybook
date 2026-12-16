@@ -1,0 +1,68 @@
+<svg width="780" height="292" viewBox="0 0 780 292" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#6e645e"/>
+    </marker>
+    <marker id="arr-accent" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#a84d2c"/>
+    </marker>
+  </defs>
+  <rect x="1" y="1" width="778" height="290" rx="8" fill="#faf6f0" stroke="#dfd6ca" stroke-width="1.5"/>
+  <g transform="translate(10, 10)">
+    <!-- Core Director -->
+    <rect x="275" y="14" width="210" height="54" rx="6" fill="#f5e5dc" stroke="#a84d2c" stroke-width="1.6"/>
+    <text x="380" y="36" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e1a18">StoryDirector (src/main.js)</text>
+    <text x="380" y="53" text-anchor="middle" font-size="9" fill="#574e48">rAF loop · input · GSAP transitions</text>
+
+    <!-- Store & Data -->
+    <rect x="20" y="14" width="195" height="54" rx="6" fill="#ffffff" stroke="#c9bfb2" stroke-width="1.2"/>
+    <text x="117" y="36" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1e1a18">Core State &amp; Story Data</text>
+    <text x="117" y="52" text-anchor="middle" font-size="8.6" fill="#6e645e">state.js · events.js · storyData.js</text>
+
+    <!-- Build Output -->
+    <rect x="545" y="14" width="195" height="54" rx="6" fill="#f4f7f5" stroke="#436655" stroke-width="1.2"/>
+    <text x="642" y="36" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1e1a18">Static Bundle (dist/)</text>
+    <text x="642" y="52" text-anchor="middle" font-size="8.6" fill="#436655">index.html · main.css · app.js (3.43 MB)</text>
+
+    <!-- WebGL Layer -->
+    <rect x="20" y="106" width="230" height="128" rx="6" fill="#ffffff" stroke="#a84d2c" stroke-width="1.3"/>
+    <text x="135" y="126" text-anchor="middle" font-size="10.8" font-weight="700" fill="#a84d2c">WebGL2 Engine (src/gl/)</text>
+    <text x="34" y="145" font-size="8.6" fill="#1e1a18">• WebGLApp.js — renderer &amp; grading</text>
+    <text x="34" y="160" font-size="8.6" fill="#1e1a18">• CameraRig.js + BrownianMotion.js</text>
+    <text x="34" y="175" font-size="8.6" fill="#1e1a18">• Diorama.js + CameraProp.js + glb.js</text>
+    <text x="34" y="190" font-size="8.6" fill="#1e1a18">• shaders.js + textures.js + envProbes.js</text>
+    <text x="34" y="205" font-size="8.6" fill="#1e1a18">• TouchField.js + Motes.js</text>
+    <text x="34" y="220" font-size="8.6" fill="#1e1a18">• BokehPass → BloomPass → FinalPass</text>
+
+    <!-- Audio Layer -->
+    <rect x="275" y="106" width="210" height="128" rx="6" fill="#ffffff" stroke="#c9bfb2" stroke-width="1.3"/>
+    <text x="380" y="126" text-anchor="middle" font-size="10.8" font-weight="700" fill="#1e1a18">Web Audio (src/audio/)</text>
+    <text x="289" y="148" font-size="8.6" fill="#1e1a18">• AudioManager.js (zero MP3s)</text>
+    <text x="289" y="164" font-size="8.6" fill="#1e1a18">• Adaptive chordal ambient pad</text>
+    <text x="289" y="180" font-size="8.6" fill="#1e1a18">• Stereo delay reflections</text>
+    <text x="289" y="196" font-size="8.6" fill="#1e1a18">• Seamless brown-noise room air</text>
+    <text x="289" y="212" font-size="8.6" fill="#1e1a18">• Synthesized UI &amp; story foley</text>
+
+    <!-- UI Layer -->
+    <rect x="510" y="106" width="230" height="128" rx="6" fill="#ffffff" stroke="#c9bfb2" stroke-width="1.3"/>
+    <text x="625" y="126" text-anchor="middle" font-size="10.8" font-weight="700" fill="#1e1a18">Hybrid 2D UI (src/ui/)</text>
+    <text x="524" y="145" font-size="8.6" fill="#1e1a18">• StoryUI.js — rolling 3-line deck</text>
+    <text x="524" y="160" font-size="8.6" fill="#1e1a18">• Hotspot.js — 3D→2D anchors</text>
+    <text x="524" y="175" font-size="8.6" fill="#1e1a18">• GooButton.js — SVG filter CTA</text>
+    <text x="524" y="190" font-size="8.6" fill="#1e1a18">• Preloader.js + Intro.js + About.js</text>
+    <text x="524" y="205" font-size="8.6" fill="#1e1a18">• Ending.js — receipt &amp; clipboard</text>
+    <text x="524" y="220" font-size="8.6" fill="#1e1a18">• Cursor.js + splitting.js</text>
+
+    <!-- Top & Coordinator Arrows -->
+    <line x1="215" y1="41" x2="273" y2="41" stroke="#6e645e" stroke-width="1.3" marker-end="url(#arr)" marker-start="url(#arr)"/>
+    <line x1="485" y1="41" x2="543" y2="41" stroke="#436655" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#arr)"/>
+    <line x1="315" y1="68" x2="155" y2="104" stroke="#6e645e" stroke-width="1.3" marker-end="url(#arr)"/>
+    <line x1="380" y1="68" x2="380" y2="104" stroke="#6e645e" stroke-width="1.3" marker-end="url(#arr)"/>
+    <line x1="445" y1="68" x2="605" y2="104" stroke="#6e645e" stroke-width="1.3" marker-end="url(#arr)"/>
+
+    <!-- Clean Bottom Anchor Projection Bus -->
+    <path d="M 135 234 L 135 255 L 625 255 L 625 237" fill="none" stroke="#a84d2c" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#arr-accent)"/>
+    <rect x="268" y="246" width="224" height="17" rx="3" fill="#faf6f0"/>
+    <text x="380" y="257.5" text-anchor="middle" font-size="8.3" font-weight="600" fill="#a84d2c">getProjectedAnchor(id) → (x, y, visible)</text>
+  </g>
+</svg>

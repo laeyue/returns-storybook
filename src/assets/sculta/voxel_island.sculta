@@ -1,0 +1,70 @@
+# Desk miniature, Z-up. The cottage porch and garden face -Y.
+units("m")
+
+def block(w, d, h, x, y, z, b=0.006) = box(w, d, h, at=(x,y,0), z0=z) | bevel(all, b)
+def board(w, d, h, x, y, z) = box(w, d, h, at=(x,y,0), z0=z)
+
+_rock_tip = block(0.123, 0.126, 0.097, -0.052, 0.043, 0.050)
+_rock_keel = block(0.285, 0.229, 0.093, -0.033, 0.038, 0.126)
+_rock_shoulder = block(0.453, 0.349, 0.090, 0.004, 0.012, 0.187)
+_rock_ledge = block(0.141, 0.148, 0.062, 0.170, -0.044, 0.165)
+_pavers = [block(0.065, 0.041, 0.014, 0, 0, 0.382, 0.003) | rot(0,0,a) | move(x,y,0) for (x,y,a) in [(-0.201,-0.059,0),(-0.177,-0.114,-7),(-0.130,-0.164,9),(-0.073,-0.211,-8),(-0.039,-0.260,5)]]
+island_stone = union([_rock_tip, _rock_keel, _rock_shoulder, _rock_ledge]) | add(_pavers)
+  | mat("Slate and pavers", color=(0.40,0.42,0.42), roughness=0.87)
+  | smooth(35) | unwrap(45, 0.01)
+
+_lower_earth = block(0.552, 0.439, 0.064, -0.017, 0.017, 0.252)
+_upper_earth = block(0.711, 0.549, 0.064, 0.008, -0.006, 0.303)
+island_dirt = _lower_earth | add(_upper_earth)
+  | mat("Earth", color=(0.42,0.245,0.145), roughness=0.96)
+  | smooth(35) | unwrap(45, 0.01)
+
+_turf = block(0.697, 0.615, 0.041, -0.0415, 0, 0.344)
+_verge = block(0.107, 0.451, 0.041, 0.337, 0.026, 0.344)
+island_grass = _turf | add(_verge)
+  | mat("Meadow turf", color=(0.43,0.61,0.24), roughness=0.9)
+  | smooth(35) | unwrap(45, 0.01)
+
+# Front and gabled roof are drawn in XZ, then extruded toward -Y.
+_facade = extrude2d([(-0.304,0.409),(-0.235,0.409),(-0.235,0.505),(-0.180,0.505),(-0.180,0.409),(-0.064,0.409),(-0.064,0.567),(-0.304,0.567)], 0, 0.020, holes=[[(-0.154,0.464),(-0.101,0.464),(-0.101,0.511),(-0.154,0.511)]])
+  | rot(90,0,0) | move(0,0.014,0)
+  | mat("Honey boards", color=(0.66,0.43,0.23), roughness=0.83)
+_walls = [board(0.019,0.191,0.161,x,0.097,0.406) for x in [-0.299,-0.068]]
+_back = board(0.238,0.020,0.159,-0.183,0.194,0.407)
+_deck = block(0.266,0.243,0.030,-0.183,0.082,0.382,0.004)
+_step = block(0.104,0.043,0.017,-0.203,-0.050,0.383,0.003)
+_posts = [block(0.026,0.026,0.159,x,y,0.408,0.003) for (x,y) in [(-0.300,-0.008),(-0.067,-0.008),(-0.300,0.192),(-0.067,0.192)]]
+_beam = board(0.267,0.031,0.021,-0.183,-0.013,0.550)
+_sill = board(0.064,0.028,0.009,-0.128,-0.009,0.457)
+_mullion = board(0.007,0.014,0.050,-0.128,-0.008,0.463)
+_header = board(0.074,0.021,0.011,-0.207,-0.011,0.502)
+_joinery = union([_deck,_step,_back,_beam,_sill,_mullion,_header] + _walls + _posts)
+  | mat("Cottage timber", color=(0.47,0.285,0.148), roughness=0.84)
+_roof = extrude2d([(-0.336,0.560),(-0.030,0.560),(-0.030,0.580),(-0.067,0.580),(-0.067,0.606),(-0.109,0.606),(-0.109,0.633),(-0.154,0.633),(-0.154,0.659),(-0.212,0.659),(-0.212,0.633),(-0.257,0.633),(-0.257,0.606),(-0.299,0.606),(-0.299,0.580),(-0.336,0.580)], 0, 0.262)
+  | rot(90,0,0) | move(0,0.220,0)
+  | mat("Cedar roof", color=(0.51,0.269,0.135), roughness=0.88)
+
+_trunk = block(0.064,0.065,0.157,0.198,0.126,0.382,0.005)
+_branches = [block(0.098,0.047,0.040,0.202,0.126,0.507,0.004),block(0.045,0.083,0.035,0.182,0.119,0.526,0.004)]
+_standards = [block(0.030,0.031,0.087,x,-0.230,0.381,0.004) for x in [-0.282,0.270]]
+_lamp_seats = [board(0.047,0.047,0.013,x,-0.230,0.462) for x in [-0.282,0.270]]
+_lamp_caps = [block(0.048,0.048,0.013,x,-0.230,0.502,0.003) for x in [-0.282,0.270]]
+_outdoor_wood = union([_trunk] + _branches + _standards + _lamp_seats + _lamp_caps)
+  | mat("Bark and posts", color=(0.39,0.22,0.114), roughness=0.89)
+island_wood = union([_joinery,_facade,_roof,_outdoor_wood])
+  | smooth(35) | unwrap(45, 0.01)
+
+_canopy_base = block(0.224,0.189,0.065,0.202,0.131,0.509)
+_canopy_left = block(0.104,0.106,0.053,0.125,0.167,0.545)
+_canopy_front = block(0.120,0.085,0.060,0.243,0.063,0.553)
+_canopy_mid = block(0.166,0.146,0.069,0.204,0.151,0.562)
+_canopy_top = block(0.105,0.109,0.048,0.185,0.150,0.618)
+island_foliage = union([_canopy_base,_canopy_left,_canopy_front,_canopy_mid,_canopy_top])
+  | mat("Oak leaves", color=(0.30,0.51,0.18), roughness=0.94)
+  | smooth(35) | unwrap(45, 0.01)
+
+_window = block(0.060,0.020,0.054,-0.128,0.011,0.460,0.003)
+_glass = [block(0.034,0.034,0.033,x,-0.230,0.473,0.004) for x in [-0.282,0.270]]
+island_lanterns = union([_window] + _glass)
+  | mat("Amber light", color=(1,0.72,0.30), emissive=(1,0.52,0.15), emissive_strength=0.55, roughness=0.40)
+  | smooth(35) | unwrap(45, 0.01)

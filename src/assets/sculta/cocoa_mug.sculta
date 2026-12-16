@@ -1,0 +1,32 @@
+# Turned maple, wheel-thrown stoneware, and cocoa. Z-up, in meters.
+units("m")
+
+mug_coaster = revolve([(0,0),(0.185,0),(0.202,0.003),(0.210,0.009),(0.210,0.015),(0.201,0.025),(0.187,0.025),(0.173,0.017),(0,0.017)], segs=28)
+  | mat("Turned maple", color=(0.51,0.317,0.172), roughness=0.71)
+  | smooth(35) | unwrap(45, 0.01)
+
+_cup = revolve([(0,0.017),(0.099,0.017),(0.108,0.025),(0.111,0.036),(0.134,0.065),(0.147,0.112),(0.148,0.158),(0.140,0.231),(0.148,0.265),(0.145,0.272),(0.134,0.272),(0.127,0.236),(0.134,0.153),(0.130,0.105),(0.112,0.063),(0.089,0.047),(0,0.047)], segs=28)
+_handle = arc_tube(center=(0.130,0,0.144), rx=0.095, rz=0.076, start=-90, end=90, r=0.017, segs=16)
+  | rot(0,0,-14)
+mug_body = _cup | add(_handle)
+  | mat("Oat stoneware", color=(0.84,0.72,0.54), roughness=0.61)
+  | smooth(35) | unwrap(45, 0.01)
+
+mug_rim = revolve([(0.132,0.269),(0.136,0.276),(0.146,0.277),(0.151,0.272),(0.151,0.265),(0.146,0.263),(0.132,0.269)], segs=28)
+  | mat("Juniper glaze", color=(0.27,0.43,0.37), roughness=0.29)
+  | smooth(35) | unwrap(45, 0.01)
+
+_cocoa = revolve([(0,0.208),(0.131,0.208),(0.130,0.220),(0,0.220)], segs=28)
+  | mat("Drinking chocolate", color=(0.31,0.146,0.086), roughness=0.36)
+
+def pillow(x,y,z,w,d,h,a) = box(w,d,h) | bevel(all,0.004) | rot(6,-8,a) | move(x,y,z)
+_marshmallows = union([pillow(-0.048,-0.026,0.226,0.034,0.028,0.018,-18),pillow(0.033,-0.037,0.227,0.036,0.027,0.018,20),pillow(0.028,0.040,0.226,0.026,0.023,0.016,-8)])
+  | mat("Vanilla marshmallows", color=(0.99,0.91,0.76), roughness=0.83)
+mug_cocoa = _cocoa | add(_marshmallows)
+  | smooth(35) | unwrap(45, 0.01)
+
+_spoon_bowl = sphere(1,segs=12,rings=6) | scale(0.024,0.009,0.029) | rot(0,-24,0) | move(-0.050,0.045,0.118)
+_spoon_stem = sweep([(0.009*cos(2*pi*i/8),0.006*sin(2*pi*i/8)) for i in range(8)], [(-0.059,0.050,0.132),(-0.080,0.060,0.185),(-0.097,0.075,0.235),(-0.116,0.087,0.283),(-0.129,0.092,0.316)], scale_end=0.75)
+mug_spoon = _spoon_bowl | add(_spoon_stem)
+  | mat("Cherrywood spoon", color=(0.51,0.28,0.139), roughness=0.70)
+  | smooth(35) | unwrap(45, 0.01)
